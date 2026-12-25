@@ -1,0 +1,47 @@
+"""Uses the three measures from the README, where every answer can be checked by hand."""
+
+import pytest
+
+from retrofit.models import Measure
+from retrofit.planner import best_plan
+
+
+def measure(name, cost, co2_saved):
+    return Measure(name, cost, co2_saved, bill_saved=0, lifetime=1)
+
+
+A = measure("A", 500, 200)
+B = measure("B", 1500, 450)
+C = measure("C", 2000, 500)
+README_MEASURES = [A, B, C]
+
+
+def names(plan):
+    return {m.name for m in plan.measures}
+
+
+@pytest.mark.parametrize(
+    "budget, expected, co2",
+    [
+        (0, set(), 0),
+        (499, set(), 0),
+        (500, {"A"}, 200),
+        (2000, {"A", "B"}, 650),
+        (2500, {"A", "C"}, 700),
+        (4000, {"A", "B", "C"}, 1150),
+        (99999, {"A", "B", "C"}, 1150),
+    ],
+)
+def test_best_plan(budget, expected, co2):
+    plan = best_plan(README_MEASURES, budget)
+    assert names(plan) == expected
+    assert plan.co2_saved == co2
+
+
+def test_tie_goes_to_the_cheaper_plan():
+    dear, cheap = measure("Dear", 900, 100), measure("Cheap", 400, 100)
+    assert names(best_plan([dear, cheap], 900)) == {"Cheap"}
+
+
+def test_no_measures_gives_an_empty_plan():
+    assert best_plan([], 1000).measures == ()
