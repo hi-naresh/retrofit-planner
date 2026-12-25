@@ -3,7 +3,7 @@
 import pytest
 
 from retrofit.models import Measure
-from retrofit.planner import best_plan
+from retrofit.planner import best_plan, greedy_plan
 
 
 def measure(name, cost, co2_saved):
@@ -45,3 +45,17 @@ def test_tie_goes_to_the_cheaper_plan():
 
 def test_no_measures_gives_an_empty_plan():
     assert best_plan([], 1000).measures == ()
+
+
+def test_greedy_matches_best_at_2000():
+    assert names(greedy_plan(README_MEASURES, 2000)) == {"A", "B"}
+
+
+def test_greedy_loses_at_2500():
+    """Greedy takes A and B, leaving £500. That is too little for C."""
+    assert greedy_plan(README_MEASURES, 2500).co2_saved == 650
+    assert best_plan(README_MEASURES, 2500).co2_saved == 700
+
+
+def test_greedy_takes_free_measures():
+    assert names(greedy_plan([measure("Free", 0, 10)], 0)) == {"Free"}
