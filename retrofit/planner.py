@@ -1,5 +1,6 @@
 """Two ways to choose measures within a budget."""
 
+from dataclasses import replace
 from itertools import combinations
 
 from retrofit.models import Plan
@@ -40,3 +41,13 @@ def co2_per_pound(measure):
     if measure.cost == 0:
         return float("inf")
     return measure.co2_saved / measure.cost
+
+
+def change_cost(measures, name, percent):
+    """Return a copy of the list with one measure's cost changed by a percentage."""
+    if name not in [m.name for m in measures]:
+        raise ValueError(f"no measure called {name!r}")
+    return [
+        replace(m, cost=m.cost * (1 + percent / 100)) if m.name == name else m
+        for m in measures
+    ]

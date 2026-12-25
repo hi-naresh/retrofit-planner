@@ -16,6 +16,11 @@ def test_says_when_nothing_fits(capsys):
     assert "No measure fits a budget of £0." in capsys.readouterr().out
 
 
+def test_what_if_changes_the_plan(capsys):
+    main(["--budget", "8000", "--change-cost", "Air source heat pump", "-62.5"])
+    assert "Air source heat pump" in capsys.readouterr().out
+
+
 @pytest.mark.parametrize("budget", ["-1", "nan", "lots"])
 def test_rejects_a_bad_budget(budget):
     with pytest.raises(SystemExit):

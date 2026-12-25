@@ -3,7 +3,7 @@
 import pytest
 
 from retrofit.models import Measure
-from retrofit.planner import best_plan, greedy_plan
+from retrofit.planner import best_plan, change_cost, greedy_plan
 
 
 def measure(name, cost, co2_saved):
@@ -59,3 +59,14 @@ def test_greedy_loses_at_2500():
 
 def test_greedy_takes_free_measures():
     assert names(greedy_plan([measure("Free", 0, 10)], 0)) == {"Free"}
+
+
+def test_change_cost_leaves_the_original_alone():
+    changed = change_cost(README_MEASURES, "C", 20)
+    assert changed[2].cost == pytest.approx(2400)
+    assert C.cost == 2000
+
+
+def test_change_cost_rejects_an_unknown_name():
+    with pytest.raises(ValueError, match="no measure called 'D'"):
+        change_cost(README_MEASURES, "D", 20)

@@ -7,7 +7,7 @@ from pathlib import Path
 
 from retrofit.loader import load_measures
 from retrofit.metrics import cost_per_tonne, lifetime_tonnes, payback_years
-from retrofit.planner import best_plan, greedy_plan
+from retrofit.planner import best_plan, change_cost, greedy_plan
 
 DEFAULT_DATA = Path(__file__).parent.parent / "data" / "measures.csv"
 
@@ -18,6 +18,9 @@ def main(argv=None):
     try:
         loaded = load_measures(args.data)
         measures = loaded.measures
+        if args.change_cost:
+            name, percent = args.change_cost
+            measures = change_cost(measures, name, parse_percent(percent))
     except (OSError, ValueError) as error:
         print(f"Error: {error}", file=sys.stderr)
         return 1
@@ -39,6 +42,12 @@ def parse_args(argv):
     )
     parser.add_argument("--budget", type=budget, required=True, help="pounds, such as 8000")
     parser.add_argument("--data", default=DEFAULT_DATA, help="CSV file of measures")
+    parser.add_argument(
+        "--change-cost",
+        nargs=2,
+        metavar=("NAME", "PERCENT"),
+        help='what-if: change one cost, such as "Air source heat pump" 20',
+    )
     return parser.parse_args(argv)
 
 
@@ -47,6 +56,13 @@ def budget(text):
     if not math.isfinite(number) or number < 0:
         raise argparse.ArgumentTypeError("budget must be 0 or more")
     return number
+
+
+def parse_percent(text):
+    percent = float(text)
+    if not math.isfinite(percent) or percent < -100:
+        raise ValueError("cost change must be -100% or more")
+    return percent
 
 
 def report(plan, budget):
