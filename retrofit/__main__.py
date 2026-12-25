@@ -1,0 +1,98 @@
+"""Command line: python -m retrofit --budget 8000"""
+
+import argparse
+import math
+import sys
+from pathlib import Path
+
+from retrofit.loader import load_measures
+from retrofit.metrics import cost_per_tonne, lifetime_tonnes, payback_years
+from retrofit.planner import best_plan, greedy_plan
+
+DEFAULT_DATA = Path(__file__).parent.parent / "data" / "measures.csv"
+
+
+def main(argv=None):
+    args = parse_args(argv)
+
+    try:
+        loaded = load_measures(args.data)
+        measures = loaded.measures
+    except (OSError, ValueError) as error:
+        print(f"Error: {error}", file=sys.stderr)
+        return 1
+
+    for line, reason in loaded.skipped:
+        print(f"Skipped line {line}: {reason}")
+
+    best = best_plan(measures, args.budget)
+    print(report(best, args.budget))
+    print()
+    print(compare(best, greedy_plan(measures, args.budget)))
+    return 0
+
+
+def parse_args(argv):
+    parser = argparse.ArgumentParser(
+        prog="retrofit",
+        description="Find the home improvements that cut the most CO2 within a budget.",
+    )
+    parser.add_argument("--budget", type=budget, required=True, help="pounds, such as 8000")
+    parser.add_argument("--data", default=DEFAULT_DATA, help="CSV file of measures")
+    return parser.parse_args(argv)
+
+
+def budget(text):
+    number = float(text)
+    if not math.isfinite(number) or number < 0:
+        raise argparse.ArgumentTypeError("budget must be 0 or more")
+    return number
+
+
+def report(plan, budget):
+    if not plan.measures:
+        return f"No measure fits a budget of £{budget:,.0f}."
+
+    lines = [
+        f"Best plan for £{budget:,.0f}",
+        "",
+        f"{'Measure':<26}{'Cost':>9}{'CO2 a year':>13}{'Payback':>12}"
+        f"{'Lifetime CO2':>15}{'£ per tonne':>13}",
+    ]
+    for m in plan.measures:
+        lines.append(
+            f"{m.name:<26}{pounds(m.cost):>9}{m.co2_saved:>10,.0f} kg"
+            f"{years(payback_years(m.cost, m.bill_saved)):>12}"
+            f"{lifetime_tonnes(m):>13.1f} t{pounds(cost_per_tonne(m)):>13}"
+        )
+    lines += [
+        "",
+        f"Total cost:       {pounds(plan.cost)} ({pounds(budget - plan.cost)} left)",
+        f"CO2 saved:        {plan.co2_saved:,.0f} kg a year",
+        f"Bills cut by:     {pounds(plan.bill_saved)} a year",
+        f"Payback:          {years(payback_years(plan.cost, plan.bill_saved))}",
+        "",
+        "Savings are added together. Real savings overlap, so expect less,",
+        "especially when a plan has both insulation and a heat pump.",
+    ]
+    return "\n".join(lines)
+
+
+def compare(best, greedy):
+    gap = best.co2_saved - greedy.co2_saved
+    if gap <= 0:
+        return "Greedy check: picking by CO2 per £ saves the same amount."
+    names = ", ".join(m.name for m in greedy.measures) or "nothing"
+    return f"Greedy check: picking by CO2 per £ saves {gap:,.0f} kg a year less ({names})."
+
+
+def pounds(amount):
+    return "-" if amount is None else f"£{amount:,.0f}"
+
+
+def years(number):
+    return "never" if number is None else f"{number:,.1f} years"
+
+
+if __name__ == "__main__":
+    sys.exit(main())
