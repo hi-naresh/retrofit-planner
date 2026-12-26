@@ -34,6 +34,6 @@ def test_missing_file_is_a_clear_error(capsys):
 
 def test_reports_skipped_rows(tmp_path, capsys):
     path = tmp_path / "bad.csv"
-    path.write_text("name,cost,co2_saved,bill_saved,lifetime\nLoft,x,1,1,1\n")
+    path.write_text("name,cost,co2_saved,bill_saved,lifetime,type\nLoft,x,1,1,1,other\n")
     main(["--budget", "2000", "--data", str(path)])
     assert "Skipped line 2: cost is not a number: 'x'" in capsys.readouterr().out

@@ -4,9 +4,10 @@ import csv
 import math
 from dataclasses import dataclass, field
 
-from retrofit.models import Measure
+from retrofit.models import TYPES, Measure
 
-COLUMNS = ("name", "cost", "co2_saved", "bill_saved", "lifetime")
+COLUMNS = ("name", "cost", "co2_saved", "bill_saved", "lifetime", "type")
+NUMBERS = COLUMNS[1:5]
 
 
 @dataclass
@@ -31,6 +32,8 @@ def load_measures(path) -> LoadResult:
                 measure = parse_row(row)
                 if measure.name in seen:
                     raise ValueError(f"duplicate name: {measure.name}")
+                if measure.type == "heating" and has_heating(result.measures):
+                    raise ValueError("only one heating measure is supported")
             except ValueError as error:
                 result.skipped.append((reader.line_num, str(error)))
                 continue
@@ -46,7 +49,7 @@ def parse_row(row) -> Measure:
     if not name:
         raise ValueError("name is empty")
 
-    numbers = {column: parse_number(row, column) for column in COLUMNS[1:]}
+    numbers = {column: parse_number(row, column) for column in NUMBERS}
     if numbers["cost"] < 0:
         raise ValueError("cost is negative")
     if numbers["co2_saved"] < 0:
@@ -54,7 +57,15 @@ def parse_row(row) -> Measure:
     if numbers["lifetime"] <= 0:
         raise ValueError("lifetime must be above 0")
 
-    return Measure(name=name, **numbers)
+    kind = (row["type"] or "").strip()
+    if kind not in TYPES:
+        raise ValueError(f"type is not one of {', '.join(TYPES)}: {kind!r}")
+
+    return Measure(name=name, type=kind, **numbers)
+
+
+def has_heating(measures) -> bool:
+    return any(m.type == "heating" for m in measures)
 
 
 def parse_number(row, column) -> float:
