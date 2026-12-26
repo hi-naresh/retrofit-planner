@@ -48,6 +48,6 @@ To run the tests: `pip install pytest`, then `python -m pytest`.
 
 ## Limits
 
-- **Savings are added together, but real ones overlap.** Insulation leaves less for a heat pump to save, so plans with both are overstated.
+- **Only the biggest overlap is modelled.** Insulation leaves less gas for a heat pump to replace, so the planner takes that off. Insulation measures are still added to each other.
 - The figures describe a typical home, and some are estimates. See [data/SOURCES.md](data/SOURCES.md).
 - Decisions and findings are in [NOTES.md](NOTES.md).

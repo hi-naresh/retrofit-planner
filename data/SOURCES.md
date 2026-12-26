@@ -42,6 +42,10 @@ Loft: £190 ÷ £0.0797 = 2,384 kWh. 2,384 × 0.18231 = 435 kg a year.
 
 `measures_low.csv` repeats the CO2 sums with the low column. Bill savings are the same in both files.
 
+## How savings combine
+
+The `type` column says how a measure behaves next to others. `insulation` cuts the gas the home needs, `heating` replaces the gas that is left, and `other` doesn't affect the rest. The home's gas emits 10,000 × 0.18231 = 1,823 kg a year.
+
 ## Weak points
 
 - Energy Saving Trust doesn't say which gas price its savings use. A higher price means fewer kWh behind the same £ saving, so less CO2.
