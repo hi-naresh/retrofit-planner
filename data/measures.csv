@@ -1,0 +1,7 @@
+name,cost,co2_saved,bill_saved,lifetime
+Loft insulation,750,435,190,42
+Cavity wall insulation,2200,457,200,42
+Floor insulation,2300,126,55,42
+Draught-proofing,250,126,55,10
+Air source heat pump,12000,1396,17,15
+Solar panels,7600,521,255,25
