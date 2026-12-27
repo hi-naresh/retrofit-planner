@@ -32,3 +32,22 @@ Each measure is either in or out, so there are 2 × 2 × 2 = 8 combinations:
 | A + C | £2,500 | No | 700 kg |
 | B + C | £3,500 | No | 950 kg |
 | A + B + C | £4,000 | No | 1,150 kg |
+
+
+## Run it
+
+Needs Python 3.10 or later, with nothing else to install.
+
+```
+python -m retrofit --budget 8000
+python -m retrofit --budget 8000 --data data/measures_low.csv
+python -m retrofit --budget 8000 --change-cost "Air source heat pump" 20
+```
+
+To run the tests: `pip install pytest`, then `python -m pytest`.
+
+## Limits
+
+- **Savings are added together, but real ones overlap.** Insulation leaves less for a heat pump to save, so plans with both are overstated.
+- The figures describe a typical home, and some are estimates. See [data/SOURCES.md](data/SOURCES.md).
+- Decisions and findings are in [NOTES.md](NOTES.md).
