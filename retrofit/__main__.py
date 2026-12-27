@@ -72,7 +72,7 @@ def report(plan, budget):
     lines = [
         f"Best plan for £{budget:,.0f}",
         "",
-        f"{'Measure':<26}{'Cost':>9}{'CO2 a year':>13}{'Payback':>12}"
+        f"{'Measure':<26}{'Cost':>9}{'CO2 alone':>13}{'Payback':>12}"
         f"{'Lifetime CO2':>15}{'£ per tonne':>13}",
     ]
     for m in plan.measures:
@@ -84,14 +84,18 @@ def report(plan, budget):
     lines += [
         "",
         f"Total cost:       {pounds(plan.cost)} ({pounds(budget - plan.cost)} left)",
-        f"CO2 saved:        {plan.co2_saved:,.0f} kg a year",
+        f"CO2 saved:        {plan.co2_saved:,.0f} kg a year{overlap_note(plan)}",
         f"Bills cut by:     {pounds(plan.bill_saved)} a year",
         f"Payback:          {years(payback_years(plan.cost, plan.bill_saved))}",
-        "",
-        "Savings are added together. Real savings overlap, so expect less,",
-        "especially when a plan has both insulation and a heat pump.",
     ]
     return "\n".join(lines)
+
+
+def overlap_note(plan):
+    overlap = plan.co2_if_added - plan.co2_saved
+    if overlap < 0.5:
+        return ""
+    return f" (after taking off {overlap:,.0f} kg of overlap)"
 
 
 def compare(best, greedy):

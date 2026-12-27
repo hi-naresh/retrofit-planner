@@ -26,6 +26,7 @@ def best_plan(measures, budget):
 def greedy_plan(measures, budget):
     """Take the best CO2 per £ first, skipping whatever doesn't fit.
 
+    It ranks each measure on its own, so it ignores overlap when choosing.
     This is fast, but it can miss the best plan.
     """
     chosen = []
