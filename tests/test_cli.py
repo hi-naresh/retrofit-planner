@@ -59,12 +59,12 @@ def test_rows_and_overlap_add_up_to_the_total(capsys):
 def test_the_short_report_leaves_out_the_details(capsys):
     run("--budget", "10500")
     output = capsys.readouterr().out
-    assert cells(output, "Heat pump") == "£10,000 1,800 kg £300 - 45%"
+    assert cells(output, "Heat pump") == "£10,000 1,800 kg £300 15 years - 45%"
     assert cells(output, "Total") == "£10,500 1,840 kg £400"
     assert "Overlap: insulation leaves less gas" in output
     assert "A dash means it wears out before it pays for itself." in output
     assert "For more, add --explain" in output
-    for detail in ("Lasts", "tonne", "CO2 per £"):
+    for detail in ("tonne", "CO2 per £"):
         assert detail not in output
 
 

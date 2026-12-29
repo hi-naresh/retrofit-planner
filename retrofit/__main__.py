@@ -80,7 +80,7 @@ COLUMNS = [
     ("", "Cost", 9, True),
     ("CO2 reduced", "per year", 13, True),
     ("Bills cut", "per year", 11, True),
-    ("", "Lasts", 10, False),
+    ("", "Lasts", 10, True),
     ("Pays", "back in", 12, True),
     ("Cost earned", "back", 13, True),
     ("Cost per", "tonne", 11, False),
