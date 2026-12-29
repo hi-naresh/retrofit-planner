@@ -19,14 +19,13 @@ def cells(output, name):
 
 
 def test_prints_the_plan(capsys):
-    """Loft: £500 ÷ £160 = 3.1 years, and £500 ÷ (0.4 t × 40 years) = £31 a tonne."""
+    """Loft: £160 × 40 years ÷ £500 = 1,280%, and £500 ÷ (0.4 t × 40 years) = £31 a tonne."""
     assert run("--budget", "600") == 0
     output = capsys.readouterr().out
-    assert cells(output, "Loft") == "£500 400 kg £160 40 years 3.1 years £31"
+    assert cells(output, "Loft") == "£500 400 kg £160 40 years 1,280% £31"
     assert cells(output, "Total") == "£500 400 kg £160"
     assert "£100 of your budget is left." in output
     assert "Overlap" not in output
-    assert "Never" not in output
 
 
 def test_says_when_nothing_fits(capsys):
@@ -54,12 +53,10 @@ def test_rows_and_overlap_add_up_to_the_total(capsys):
     assert "costs about £463 per tonne, not £370." in output
 
 
-def test_payback_is_never_when_it_wears_out_first(capsys):
-    """The heat pump needs £10,000 ÷ £300 = 33 years, but lasts 15."""
+def test_shows_how_much_of_the_cost_is_earned_back(capsys):
+    """Heat pump: £300 × 15 years = £4,500, which is 45% of £10,000."""
     run("--budget", "10000")
-    output = capsys.readouterr().out
-    assert "never" in cells(output, "Heat pump")
-    assert '"Never" means it wears out before it pays for itself.' in output
+    assert "15 years 45% £370" in cells(capsys.readouterr().out, "Heat pump")
 
 
 @pytest.mark.parametrize("budget", ["-1", "nan", "lots"])

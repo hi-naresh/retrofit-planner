@@ -3,12 +3,14 @@
 KG_PER_TONNE = 1000
 
 
-def payback_years(measure):
-    """Years until bill savings cover the cost, or None if it wears out first."""
-    if measure.bill_saved <= 0:
+def share_earned_back(measure):
+    """Share of the cost that lower bills repay before the measure wears out.
+
+    1 means it just pays for itself. None if it costs nothing.
+    """
+    if measure.cost == 0:
         return None
-    years = measure.cost / measure.bill_saved
-    return years if years <= measure.lifetime else None
+    return measure.bill_saved * measure.lifetime / measure.cost
 
 
 def lifetime_tonnes(measure):

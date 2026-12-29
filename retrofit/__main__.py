@@ -8,7 +8,7 @@ from pathlib import Path
 
 from retrofit.config import CONFIG, load_config
 from retrofit.loader import check_possible, load_measures
-from retrofit.metrics import cost_per_tonne, payback_years
+from retrofit.metrics import cost_per_tonne, share_earned_back
 from retrofit.planner import best_plan, change_cost, greedy_plan
 
 
@@ -76,8 +76,8 @@ def report(plan, budget):
 
     width = max(len(name) for name in ["Measure", *(m.name for m in plan.measures)])
     header = [
-        table_row(width, "", "", "CO2 reduced", "Bills cut", "", "Pays", "Cost per"),
-        table_row(width, "Measure", "Cost", "per year", "per year", "Lasts", "back in", "tonne"),
+        table_row(width, "", "", "CO2 reduced", "Bills cut", "", "Cost earned", "Cost per"),
+        table_row(width, "Measure", "Cost", "per year", "per year", "Lasts", "back", "tonne"),
     ]
     line = "-" * len(header[0])
     rows = [
@@ -88,7 +88,7 @@ def report(plan, budget):
             kg(m.co2_saved),
             pounds(m.bill_saved),
             f"{m.lifetime:g} years",
-            years(payback_years(m)),
+            percent(share_earned_back(m)),
             pounds(cost_per_tonne(m)),
         )
         for m in plan.measures
@@ -105,8 +105,10 @@ def report(plan, budget):
 
     notes = [f"{pounds(budget - plan.cost)} of your budget is left."]
     notes += about_overlap
-    if any(payback_years(m) is None for m in plan.measures):
-        notes.append('"Never" means it wears out before it pays for itself.')
+    notes += [
+        '"Cost earned back" is how much of the cost lower bills repay before the measure',
+        "wears out, at today's prices. Over 100% means it pays for itself.",
+    ]
 
     return "\n".join(
         [f"Best plan for £{budget:,.0f}", "", *header, line, *rows, line, total, "", *notes]
@@ -130,8 +132,8 @@ def overlap_notes(plan):
     return notes
 
 
-def table_row(width, name, cost, co2, bills, lasts="", payback="", tonne=""):
-    row = f"{name:<{width}}{cost:>9}{co2:>13}{bills:>11}{lasts:>10}{payback:>12}{tonne:>11}"
+def table_row(width, name, cost, co2, bills, lasts="", earned="", tonne=""):
+    row = f"{name:<{width}}{cost:>9}{co2:>13}{bills:>11}{lasts:>10}{earned:>13}{tonne:>11}"
     return row.rstrip()
 
 
@@ -153,8 +155,8 @@ def pounds(amount):
     return f"-£{-amount:,}" if amount < 0 else f"£{amount:,}"
 
 
-def years(number):
-    return "never" if number is None else f"{number:,.1f} years"
+def percent(share):
+    return "-" if share is None else f"{share:,.0%}"
 
 
 if __name__ == "__main__":
