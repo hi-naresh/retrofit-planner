@@ -12,17 +12,28 @@ def run(*args):
     return main([*args, "--config", str(Path(__file__).parent / "config")])
 
 
+def cells(output, name):
+    """The printed row for a measure, without the spacing."""
+    row = next(line for line in output.splitlines() if line.startswith(name))
+    return " ".join(row.removeprefix(name).split())
+
+
 def test_prints_the_plan(capsys):
-    assert run("--budget", "600") == 0
+    """Loft: £500 ÷ £160 = 3.1 years, and £160 × 40 years ÷ £500 = 1,280%.
+
+    £500 ÷ (0.4 t × 40 years) = £31 a tonne.
+    """
+    assert run("--budget", "600", "--explain") == 0
     output = capsys.readouterr().out
-    assert "Loft" in output
-    assert "Total cost:       £500 (£100 left)" in output
-    assert "CO2 saved:        400 kg a year" in output
+    assert cells(output, "Loft") == "£500 400 kg £160 40 years 3.1 years 1,280% £31"
+    assert cells(output, "Total") == "£500 400 kg £160 3.1 years 1,280%"
+    assert "£100 of your budget is left." in output
+    assert "Overlap" not in output
 
 
 def test_says_when_nothing_fits(capsys):
     run("--budget", "0")
-    assert "No measure fits a budget of £0." in capsys.readouterr().out
+    assert capsys.readouterr().out == "No measure fits a budget of £0.\n"
 
 
 def test_what_if_changes_the_plan(capsys):
@@ -30,12 +41,40 @@ def test_what_if_changes_the_plan(capsys):
     assert "Heat pump" in capsys.readouterr().out
 
 
-def test_shows_the_overlap_only_when_there_is_some(capsys):
-    """The loft saves 20% of the gas, so the heat pump keeps 80% of 1,800 kg."""
+def test_rows_and_overlap_add_up_to_the_total(capsys):
+    """The loft saves 20% of the gas, so the heat pump loses 20% of 1,800 kg and £300.
+
+    400 + 1,800 - 360 = 1,840 kg, and 160 + 300 - 60 = £400.
+    Bills: £400 × 15 years, then £160 × 25 years = £10,000, which is 95% of £10,500.
+    Heat pump: £10,000 ÷ (1.8 t × 15 years) = £370 a tonne, or £463 at 80% of 1.8 t.
+    """
+    run("--budget", "10500", "--explain")
+    output = capsys.readouterr().out
+    assert cells(output, "Loft").startswith("£500 400 kg £160")
+    assert cells(output, "Heat pump").startswith("£10,000 1,800 kg £300")
+    assert cells(output, "Overlap") == "-360 kg -£60"
+    assert cells(output, "Total") == "£10,500 1,840 kg £400 - 95%"
+    assert "costs about £463 per tonne, not £370." in output
+
+
+def test_the_short_report_leaves_out_the_details(capsys):
     run("--budget", "10500")
-    assert "1,840 kg a year (after taking off 360 kg of overlap)" in capsys.readouterr().out
-    run("--budget", "600")
-    assert "overlap" not in capsys.readouterr().out
+    output = capsys.readouterr().out
+    assert cells(output, "Heat pump") == "£10,000 1,800 kg £300 15 years - 45%"
+    assert cells(output, "Total") == "£10,500 1,840 kg £400 - 95%"
+    assert "Overlap: insulation leaves less gas" in output
+    assert "A dash means it wears out before it pays for itself." in output
+    assert "For more, add --explain" in output
+    for detail in ("tonne", "CO2 per £"):
+        assert detail not in output
+
+
+def test_shows_how_much_of_the_cost_is_earned_back(capsys):
+    """Heat pump: £300 × 15 years = £4,500, which is 45% of £10,000. So it never pays back."""
+    run("--budget", "10000", "--explain")
+    output = capsys.readouterr().out
+    assert "15 years - 45% £370" in cells(output, "Heat pump")
+    assert "A dash means" in output
 
 
 @pytest.mark.parametrize("budget", ["-1", "nan", "lots"])
