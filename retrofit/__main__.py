@@ -5,19 +5,22 @@ import math
 import sys
 from pathlib import Path
 
-from retrofit.loader import load_measures
+from retrofit.config import CONFIG, load_config
+from retrofit.loader import check_possible, load_measures
 from retrofit.metrics import cost_per_tonne, lifetime_tonnes, payback_years
 from retrofit.planner import best_plan, change_cost, greedy_plan
-
-DEFAULT_DATA = Path(__file__).parent.parent / "data" / "measures.csv"
 
 
 def main(argv=None):
     args = parse_args(argv)
 
     try:
-        loaded = load_measures(args.data)
-        measures = loaded.measures
+        measures, home_gas_co2 = load_config(args.config)
+        skipped = []
+        if args.data:
+            loaded = load_measures(args.data)
+            measures, skipped = loaded.measures, loaded.skipped
+        check_possible(measures, home_gas_co2)
         if args.change_cost:
             name, percent = args.change_cost
             measures = change_cost(measures, name, parse_percent(percent))
@@ -25,13 +28,13 @@ def main(argv=None):
         print(f"Error: {error}", file=sys.stderr)
         return 1
 
-    for line, reason in loaded.skipped:
+    for line, reason in skipped:
         print(f"Skipped line {line}: {reason}")
 
-    best = best_plan(measures, args.budget)
+    best = best_plan(measures, args.budget, home_gas_co2)
     print(report(best, args.budget))
     print()
-    print(compare(best, greedy_plan(measures, args.budget)))
+    print(compare(best, greedy_plan(measures, args.budget, home_gas_co2)))
     return 0
 
 
@@ -41,7 +44,8 @@ def parse_args(argv):
         description="Find the home improvements that cut the most CO2 within a budget.",
     )
     parser.add_argument("--budget", type=budget, required=True, help="pounds, such as 8000")
-    parser.add_argument("--data", default=DEFAULT_DATA, help="CSV file of measures")
+    parser.add_argument("--config", type=Path, default=CONFIG, help="folder of assumptions")
+    parser.add_argument("--data", help="CSV file of measures, instead of the config's")
     parser.add_argument(
         "--change-cost",
         nargs=2,

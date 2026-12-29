@@ -1,0 +1,47 @@
+{
+  "gas_price": {
+    "value": 0.0797,
+    "unit": "£ per kWh",
+    "source": "Price cap, October to December 2026"
+  },
+  "electricity_price": {
+    "value": 0.2632,
+    "unit": "£ per kWh",
+    "source": "Price cap, October to December 2026"
+  },
+  "gas_co2": {
+    "value": 0.18231,
+    "unit": "kg per kWh",
+    "source": "2026 government factors"
+  },
+  "electricity_co2": {
+    "value": 0.13096,
+    "unit": "kg per kWh generated",
+    "source": "2026 government factors"
+  },
+  "grid_loss_co2": {
+    "value": 0.01299,
+    "unit": "kg per kWh used",
+    "source": "2026 government factors, for electricity lost on the way to the home"
+  },
+  "boiler_efficiency": {
+    "value": 0.83,
+    "unit": "heat out for each kWh of gas",
+    "source": "Field trial of condensing boilers"
+  },
+  "heat_pump_efficiency": {
+    "value": 2.8,
+    "unit": "heat out for each kWh of electricity",
+    "source": "Field trial median"
+  },
+  "solar_load_factor": {
+    "value": 0.101,
+    "unit": "share of the panels' full power, averaged over a year",
+    "source": "2025/26 median"
+  },
+  "solar_value": {
+    "value": 0.06405,
+    "unit": "£ saved per kWh made",
+    "source": "Energy Saving Trust: £255 a year ÷ 3,981 kWh. £255 is the middle of £180 and £330"
+  }
+}

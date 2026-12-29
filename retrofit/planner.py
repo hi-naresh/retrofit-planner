@@ -6,16 +6,16 @@ from itertools import combinations
 from retrofit.models import Plan
 
 
-def best_plan(measures, budget):
+def best_plan(measures, budget, home_gas_co2):
     """Check every combination and return the one that saves the most CO2.
 
     If two save the same, the cheaper one wins. This is exact, but the work
     doubles with each extra measure: 8 measures is 256 combinations.
     """
-    best = Plan()
+    best = Plan((), home_gas_co2)
     for size in range(1, len(measures) + 1):
         for chosen in combinations(measures, size):
-            plan = Plan(chosen)
+            plan = Plan(chosen, home_gas_co2)
             if plan.cost > budget:
                 continue
             if (plan.co2_saved, -plan.cost) > (best.co2_saved, -best.cost):
@@ -23,7 +23,7 @@ def best_plan(measures, budget):
     return best
 
 
-def greedy_plan(measures, budget):
+def greedy_plan(measures, budget, home_gas_co2):
     """Take the best CO2 per £ first, skipping whatever doesn't fit.
 
     It ranks each measure on its own, so it ignores overlap when choosing.
@@ -35,7 +35,7 @@ def greedy_plan(measures, budget):
         if measure.cost <= remaining:
             chosen.append(measure)
             remaining -= measure.cost
-    return Plan(tuple(chosen))
+    return Plan(tuple(chosen), home_gas_co2)
 
 
 def co2_per_pound(measure):

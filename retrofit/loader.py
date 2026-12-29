@@ -19,7 +19,6 @@ class LoadResult:
 def load_measures(path) -> LoadResult:
     """Load every valid row. Bad rows go in `skipped` with a reason."""
     result = LoadResult()
-    seen = set()
 
     with open(path, newline="", encoding="utf-8") as file:
         reader = csv.DictReader(file)
@@ -30,14 +29,10 @@ def load_measures(path) -> LoadResult:
         for row in reader:
             try:
                 measure = parse_row(row)
-                if measure.name in seen:
-                    raise ValueError(f"duplicate name: {measure.name}")
-                if measure.type == "heating" and has_heating(result.measures):
-                    raise ValueError("only one heating measure is supported")
+                check_fits(measure, result.measures)
             except ValueError as error:
                 result.skipped.append((reader.line_num, str(error)))
                 continue
-            seen.add(measure.name)
             result.measures.append(measure)
 
     return result
@@ -64,8 +59,23 @@ def parse_row(row) -> Measure:
     return Measure(name=name, type=kind, **numbers)
 
 
-def has_heating(measures) -> bool:
-    return any(m.type == "heating" for m in measures)
+def check_fits(measure, others):
+    """Raise ValueError if this measure can't be used alongside the others."""
+    if measure.name in [m.name for m in others]:
+        raise ValueError(f"duplicate name: {measure.name}")
+    if measure.type == "heating" and "heating" in [m.type for m in others]:
+        raise ValueError("only one heating measure is supported")
+
+
+def check_possible(measures, home_gas_co2):
+    """Raise ValueError if insulation or heating would save more gas than the home burns."""
+    for kind in ("insulation", "heating"):
+        saved = sum(m.co2_saved for m in measures if m.type == kind)
+        if saved > home_gas_co2:
+            raise ValueError(
+                f"{kind} saves {saved:,.0f} kg a year, but the home's gas "
+                f"only emits {home_gas_co2:,.0f} kg"
+            )
 
 
 def parse_number(row, column) -> float:

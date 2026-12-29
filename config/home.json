@@ -1,0 +1,56 @@
+{
+  "gas_kwh": {
+    "value": 10000,
+    "unit": "kWh a year",
+    "source": "2024 median for England and Wales"
+  },
+  "measures": [
+    {
+      "name": "Loft insulation",
+      "type": "insulation",
+      "cost": 750,
+      "lifetime": 42,
+      "gas_saved_percent": 23.84,
+      "source": "Energy Saving Trust: £190 a year ÷ 7.97p = 2,384 kWh"
+    },
+    {
+      "name": "Cavity wall insulation",
+      "type": "insulation",
+      "cost": 2200,
+      "lifetime": 42,
+      "gas_saved_percent": 25.09,
+      "source": "Energy Saving Trust: £200 a year ÷ 7.97p = 2,509 kWh"
+    },
+    {
+      "name": "Floor insulation",
+      "type": "insulation",
+      "cost": 2300,
+      "lifetime": 42,
+      "gas_saved_percent": 6.9,
+      "source": "Energy Saving Trust: £55 a year ÷ 7.97p = 690 kWh. Cost is the middle of £1,400 to £3,200"
+    },
+    {
+      "name": "Draught-proofing",
+      "type": "insulation",
+      "cost": 250,
+      "lifetime": 10,
+      "gas_saved_percent": 6.9,
+      "source": "Energy Saving Trust: £55 a year ÷ 7.97p = 690 kWh"
+    },
+    {
+      "name": "Air source heat pump",
+      "type": "heating",
+      "cost": 12000,
+      "lifetime": 15,
+      "source": "Energy Saving Trust, before any grant"
+    },
+    {
+      "name": "Solar panels",
+      "type": "solar",
+      "cost": 7600,
+      "lifetime": 25,
+      "solar_kw": 4.5,
+      "source": "Energy Saving Trust"
+    }
+  ]
+}

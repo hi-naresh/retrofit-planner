@@ -4,7 +4,6 @@ from dataclasses import dataclass
 
 
 TYPES = ("insulation", "heating", "other")
-HOME_GAS_CO2 = 1823  # kg a year: 10,000 kWh of gas × 0.18231 kg per kWh
 
 
 @dataclass(frozen=True)
@@ -27,7 +26,8 @@ class Plan:
     only the other half, so it saves half of what it would save on its own.
     """
 
-    measures: tuple[Measure, ...] = ()
+    measures: tuple[Measure, ...]
+    home_gas_co2: float  # kg a year before any measure
 
     @property
     def cost(self) -> float:
@@ -37,7 +37,7 @@ class Plan:
     def gas_left(self) -> float:
         """Share of the home's gas still needed after insulation, from 1 to 0."""
         cut = sum(m.co2_saved for m in self.measures if m.type == "insulation")
-        return max(0, 1 - cut / HOME_GAS_CO2)
+        return max(0, 1 - cut / self.home_gas_co2)
 
     @property
     def co2_saved(self) -> float:
