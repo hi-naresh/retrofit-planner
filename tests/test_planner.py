@@ -14,6 +14,7 @@ A = measure("A", 500, 200)
 B = measure("B", 1500, 450)
 C = measure("C", 2000, 500)
 README_MEASURES = [A, B, C]
+GAS = 1000  # any number works: none of these measures touch the gas
 
 
 def names(plan):
@@ -33,32 +34,32 @@ def names(plan):
     ],
 )
 def test_best_plan(budget, expected, co2):
-    plan = best_plan(README_MEASURES, budget)
+    plan = best_plan(README_MEASURES, budget, GAS)
     assert names(plan) == expected
     assert plan.co2_saved == co2
 
 
 def test_tie_goes_to_the_cheaper_plan():
     dear, cheap = measure("Dear", 900, 100), measure("Cheap", 400, 100)
-    assert names(best_plan([dear, cheap], 900)) == {"Cheap"}
+    assert names(best_plan([dear, cheap], 900, GAS)) == {"Cheap"}
 
 
 def test_no_measures_gives_an_empty_plan():
-    assert best_plan([], 1000).measures == ()
+    assert best_plan([], 1000, GAS).measures == ()
 
 
 def test_greedy_matches_best_at_2000():
-    assert names(greedy_plan(README_MEASURES, 2000)) == {"A", "B"}
+    assert names(greedy_plan(README_MEASURES, 2000, GAS)) == {"A", "B"}
 
 
 def test_greedy_loses_at_2500():
     """Greedy takes A and B, leaving £500. That is too little for C."""
-    assert greedy_plan(README_MEASURES, 2500).co2_saved == 650
-    assert best_plan(README_MEASURES, 2500).co2_saved == 700
+    assert greedy_plan(README_MEASURES, 2500, GAS).co2_saved == 650
+    assert best_plan(README_MEASURES, 2500, GAS).co2_saved == 700
 
 
 def test_greedy_takes_free_measures():
-    assert names(greedy_plan([measure("Free", 0, 10)], 0)) == {"Free"}
+    assert names(greedy_plan([measure("Free", 0, 10)], 0, GAS)) == {"Free"}
 
 
 def test_change_cost_leaves_the_original_alone():

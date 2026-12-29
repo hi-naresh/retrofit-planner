@@ -44,10 +44,30 @@ python -m retrofit --budget 8000 --data data/measures_low.csv
 python -m retrofit --budget 8000 --change-cost "Air source heat pump" 20
 ```
 
+## Change an assumption
+
+The numbers the planner starts from are in two files, most with a source beside them:
+
+| File | What it holds |
+| --- | --- |
+| `config/assumptions.json` | True for any home: prices, emissions, efficiencies |
+| `config/home.json` | This home: gas used, and each measure's cost (£), lifetime (years) and size |
+
+Change a number, save, and run the planner again. It works out the savings from these files every time. To compare two versions, copy the folder and point to it:
+
+```
+python -m retrofit --budget 8000 --config my-copy
+```
+
+The planner stops with a message if a number can't be right, such as an efficiency of 83 instead of 0.83. With `--data`, measures come from the CSV file with their savings already worked out, so only the home's gas comes from `config/`.
+
+## Tests
+
 To run the tests: `pip install pytest`, then `python -m pytest`.
 
 ## Limits
 
 - **Only the biggest overlap is modelled.** Insulation leaves less gas for a heat pump to replace, so the planner takes that off. Insulation measures are still added to each other.
+- **What solar saves on bills is a fixed value for each kWh made.** It doesn't follow the electricity price, because it depends on how much power the home uses itself.
 - The figures describe a typical home, and some are estimates. See [data/SOURCES.md](data/SOURCES.md).
 - Decisions and findings are in [NOTES.md](NOTES.md).

@@ -1,5 +1,7 @@
 # Where the numbers come from
 
+The planner reads its numbers from [config/](../config). This page shows where they came from and checks the sums by hand. `measures.csv` holds the results of those sums.
+
 The home is a gas-heated, three-bedroom semi in Great Britain, using 10,000 kWh of gas a year. That is the [2024 median for England and Wales](https://assets.publishing.service.gov.uk/media/6a2925376d178a6fb7e31fe8/NEED-report-june-2026.pdf). Sources were checked on 25 December 2026.
 
 ## Taken from a source
@@ -29,7 +31,7 @@ Lifetimes are from [Ofgem's ECO3 measures table](https://www.ofgem.gov.uk/sites/
 ## Worked out from those
 
 **Insulation and draught-proofing:** bill saving ÷ gas price × gas emissions.
-Loft: £190 ÷ £0.0797 = 2,384 kWh. 2,384 × 0.18231 = 435 kg a year.
+Loft: £190 ÷ £0.0797 = 2,384 kWh, which is 23.84% of the home's gas. 2,384 × 0.18231 = 435 kg a year.
 
 **Heat pump:** gas avoided minus electricity used.
 
@@ -38,7 +40,7 @@ Loft: £190 ÷ £0.0797 = 2,384 kWh. 2,384 × 0.18231 = 435 kg a year.
 - CO2: 10,000 × 0.18231 − 2,964 × (0.13096 + 0.01299) = 1,396 kg a year
 - Bills: 10,000 × £0.0797 − 2,964 × £0.2632 = £17 a year
 
-**Solar:** 4.5 kW × 8,760 hours × 0.101 = 3,981 kWh. 3,981 × 0.13096 = 521 kg a year.
+**Solar:** 4.5 kW × 8,760 hours × 0.101 = 3,981 kWh. 3,981 × 0.13096 = 521 kg a year. The £255 bill saving is £255 ÷ 3,981 = 6.4p for each kWh made.
 
 `measures_low.csv` repeats the CO2 sums with the low column. Bill savings are the same in both files.
 

@@ -1,0 +1,102 @@
+"""Uses tests/config, where the numbers are round and every answer can be checked by hand.
+
+The real config/ is free to change, so these tests only check that it loads.
+"""
+
+import json
+import shutil
+from pathlib import Path
+
+import pytest
+
+from retrofit.config import load_config
+
+ROUND_NUMBERS = Path(__file__).parent / "config"
+
+
+@pytest.fixture
+def config(tmp_path):
+    """A copy of tests/config that a test can change."""
+    return shutil.copytree(ROUND_NUMBERS, tmp_path / "config")
+
+
+def change(path, edit):
+    content = json.loads(path.read_text(encoding="utf-8"))
+    edit(content)
+    path.write_text(json.dumps(content), encoding="utf-8")
+
+
+def savings(folder):
+    measures, _ = load_config(folder)
+    return {m.name: (m.co2_saved, m.bill_saved) for m in measures}
+
+
+def test_the_real_config_loads():
+    load_config()
+
+
+def test_savings_match_the_sums_done_by_hand():
+    """Loft: 20% of 10,000 = 2,000 kWh. 2,000 × 0.2 = 400 kg and × £0.08 = £160.
+
+    Heat pump: 10,000 × 0.8 ÷ 4 = 2,000 kWh of electricity.
+    10,000 × 0.2 − 2,000 × 0.1 = 1,800 kg. 10,000 × £0.08 − 2,000 × £0.25 = £300.
+
+    Solar: 5 × 8,760 × 0.1 = 4,380 kWh. 4,380 × 0.09 = 394 kg and × £0.05 = £219.
+    """
+    assert savings(ROUND_NUMBERS) == {
+        "Loft": (400, 160), "Heat pump": (1800, 300), "Solar": (394, 219),
+    }
+    assert load_config(ROUND_NUMBERS)[1] == 2000
+
+
+def test_doubling_the_gas_doubles_what_depends_on_it(config):
+    change(config / "home.json", lambda home: home["gas_kwh"].update(value=20000))
+    assert savings(config) == {
+        "Loft": (800, 320), "Heat pump": (3600, 600), "Solar": (394, 219),
+    }
+
+
+def test_a_plain_number_works_too(config):
+    change(config / "home.json", lambda home: home.update(gas_kwh=20000))
+    assert savings(config)["Loft"] == (800, 320)
+
+
+@pytest.mark.parametrize("bad", [83, 0, -1, "0.83", None, True, float("nan")])
+def test_a_bad_assumption_is_named(config, bad):
+    change(config / "assumptions.json", lambda a: a["boiler_efficiency"].update(value=bad))
+    with pytest.raises(ValueError, match="boiler_efficiency must be a number from 0.5 to 1"):
+        load_config(config)
+
+
+def test_a_missing_assumption_is_named(config):
+    change(config / "assumptions.json", lambda a: a.pop("gas_price"))
+    with pytest.raises(ValueError, match="gas_price must be a number"):
+        load_config(config)
+
+
+@pytest.mark.parametrize(
+    "extra, reason",
+    [
+        ({"name": "Loft", "type": "heating"}, "duplicate name: Loft"),
+        ({"name": "Second pump", "type": "heating"}, "Second pump: only one heating measure"),
+        ({"name": "Walls", "type": "insulation", "gas_saved_percent": 150}, "Walls: gas_saved"),
+        ({"name": "Windows", "type": "magic"}, "Windows: type is not one of"),
+    ],
+)
+def test_a_measure_that_cannot_be_used_is_named(config, extra, reason):
+    row = {"cost": 100, "lifetime": 10, **extra}
+    change(config / "home.json", lambda home: home["measures"].append(row))
+    with pytest.raises(ValueError, match=reason):
+        load_config(config)
+
+
+def test_no_measures_is_a_clear_error(config):
+    change(config / "home.json", lambda home: home.pop("measures"))
+    with pytest.raises(ValueError, match="home.json has no measures"):
+        load_config(config)
+
+
+def test_broken_json_is_a_clear_error(config):
+    (config / "home.json").write_text("{", encoding="utf-8")
+    with pytest.raises(ValueError, match="home.json is not valid JSON"):
+        load_config(config)
