@@ -19,10 +19,13 @@ def cells(output, name):
 
 
 def test_prints_the_plan(capsys):
-    """Loft: £160 × 40 years ÷ £500 = 1,280%, and £500 ÷ (0.4 t × 40 years) = £31 a tonne."""
+    """Loft: £500 ÷ £160 = 3.1 years, and £160 × 40 years ÷ £500 = 1,280%.
+
+    £500 ÷ (0.4 t × 40 years) = £31 a tonne.
+    """
     assert run("--budget", "600", "--explain") == 0
     output = capsys.readouterr().out
-    assert cells(output, "Loft") == "£500 400 kg £160 40 years 1,280% £31"
+    assert cells(output, "Loft") == "£500 400 kg £160 40 years 3.1 years 1,280% £31"
     assert cells(output, "Total") == "£500 400 kg £160"
     assert "£100 of your budget is left." in output
     assert "Overlap" not in output
@@ -60,14 +63,16 @@ def test_the_short_report_leaves_out_the_details(capsys):
     assert cells(output, "Total") == "£10,500 1,840 kg £400"
     assert "Overlap: insulation leaves less gas" in output
     assert "For more, add --explain" in output
-    for detail in ("Lasts", "tonne", "CO2 per £"):
+    for detail in ("Lasts", "Pays", "tonne", "CO2 per £"):
         assert detail not in output
 
 
 def test_shows_how_much_of_the_cost_is_earned_back(capsys):
-    """Heat pump: £300 × 15 years = £4,500, which is 45% of £10,000."""
+    """Heat pump: £300 × 15 years = £4,500, which is 45% of £10,000. So it never pays back."""
     run("--budget", "10000", "--explain")
-    assert "15 years 45% £370" in cells(capsys.readouterr().out, "Heat pump")
+    output = capsys.readouterr().out
+    assert "15 years - 45% £370" in cells(output, "Heat pump")
+    assert 'A dash under "Pays back in" means' in output
 
 
 @pytest.mark.parametrize("budget", ["-1", "nan", "lots"])

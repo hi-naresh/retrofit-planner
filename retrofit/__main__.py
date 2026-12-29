@@ -8,7 +8,7 @@ from pathlib import Path
 
 from retrofit.config import CONFIG, load_config
 from retrofit.loader import check_possible, load_measures
-from retrofit.metrics import cost_per_tonne, share_earned_back
+from retrofit.metrics import cost_per_tonne, payback_years, share_earned_back
 from retrofit.planner import best_plan, change_cost, greedy_plan
 
 
@@ -81,6 +81,7 @@ COLUMNS = [
     ("CO2 reduced", "per year", 13, True),
     ("Bills cut", "per year", 11, True),
     ("", "Lasts", 10, False),
+    ("Pays", "back in", 12, False),
     ("Cost earned", "back", 13, True),
     ("Cost per", "tonne", 11, False),
 ]
@@ -97,6 +98,7 @@ def report(plan, budget, explain=False):
             kg(m.co2_saved),
             pounds(m.bill_saved),
             f"{m.lifetime:g} years",
+            years(payback_years(m)),
             percent(share_earned_back(m)),
             pounds(cost_per_tonne(m)),
         ]
@@ -108,8 +110,9 @@ def report(plan, budget, explain=False):
         # From the printed figures, so that the rows always add up to the total.
         co2_overlap = round(plan.co2_saved) - sum(round(m.co2_saved) for m in plan.measures)
         bill_overlap = round(plan.bill_saved) - sum(round(m.bill_saved) for m in plan.measures)
-        rows.append(["Overlap", "", kg(co2_overlap), pounds(bill_overlap), "", "", ""])
-    total = ["Total", pounds(plan.cost), kg(plan.co2_saved), pounds(plan.bill_saved), "", "", ""]
+        rows.append(["Overlap", "", kg(co2_overlap), pounds(bill_overlap), "", "", "", ""])
+    total = ["Total", pounds(plan.cost), kg(plan.co2_saved), pounds(plan.bill_saved)]
+    total += ["", "", "", ""]
 
     notes = [f"{pounds(budget - plan.cost)} of your budget is left."]
     if explain:
@@ -140,10 +143,13 @@ def full_notes(plan, overlapping):
                 f"With the overlap counted, the heat pump costs about {pounds(in_plan)} per "
                 f"tonne, not {pounds(alone)}."
             )
-    return notes + [
+    notes += [
         '"Cost earned back" is how much of the cost lower bills repay before the measure',
         "wears out, at today's prices. Over 100% means it pays for itself.",
     ]
+    if any(payback_years(m) is None for m in plan.measures):
+        notes.append('A dash under "Pays back in" means it wears out before it pays for itself.')
+    return notes
 
 
 def table(rows, total, explain):
@@ -179,6 +185,10 @@ def pounds(amount):
         return "-"
     amount = round(amount)
     return f"-£{-amount:,}" if amount < 0 else f"£{amount:,}"
+
+
+def years(number):
+    return "-" if number is None else f"{number:.1f} years"
 
 
 def percent(share):

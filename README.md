@@ -45,7 +45,7 @@ python -m retrofit --budget 8000 --data data/measures_low.csv
 python -m retrofit --budget 8000 --change-cost "Air source heat pump" 20
 ```
 
-`--explain` adds how long each measure lasts, the cost per tonne of CO2, fuller notes and a comparison with buying the most CO2 per £ first.
+`--explain` adds how long each measure lasts, how soon it pays back, the cost per tonne of CO2, fuller notes and a comparison with buying the most CO2 per £ first.
 
 ## Change an assumption
 
