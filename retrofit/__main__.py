@@ -33,9 +33,13 @@ def main(argv=None):
         print(f"Skipped line {line}: {reason}")
 
     best = best_plan(measures, args.budget, home_gas_co2)
-    print(report(best, args.budget))
-    print()
-    print(compare(best, greedy_plan(measures, args.budget, home_gas_co2)))
+    print(report(best, args.budget, args.explain))
+    if args.explain:
+        print()
+        print(compare(best, greedy_plan(measures, args.budget, home_gas_co2)))
+    elif best.measures:
+        print()
+        print("For more, add --explain")
     return 0
 
 
@@ -53,6 +57,7 @@ def parse_args(argv):
         metavar=("NAME", "PERCENT"),
         help='what-if: change one cost, such as "Air source heat pump" 20',
     )
+    parser.add_argument("--explain", action="store_true", help="show every column and fuller notes")
     return parser.parse_args(argv)
 
 
@@ -70,19 +75,23 @@ def parse_percent(text):
     return percent
 
 
-def report(plan, budget):
+# Two heading lines, width, and whether the short report shows it.
+COLUMNS = [
+    ("", "Cost", 9, True),
+    ("CO2 reduced", "per year", 13, True),
+    ("Bills cut", "per year", 11, True),
+    ("", "Lasts", 10, False),
+    ("Cost earned", "back", 13, True),
+    ("Cost per", "tonne", 11, False),
+]
+
+
+def report(plan, budget, explain=False):
     if not plan.measures:
         return f"No measure fits a budget of £{budget:,.0f}."
 
-    width = max(len(name) for name in ["Measure", *(m.name for m in plan.measures)])
-    header = [
-        table_row(width, "", "", "CO2 reduced", "Bills cut", "", "Cost earned", "Cost per"),
-        table_row(width, "Measure", "Cost", "per year", "per year", "Lasts", "back", "tonne"),
-    ]
-    line = "-" * len(header[0])
     rows = [
-        table_row(
-            width,
+        [
             m.name,
             pounds(m.cost),
             kg(m.co2_saved),
@@ -90,51 +99,68 @@ def report(plan, budget):
             f"{m.lifetime:g} years",
             percent(share_earned_back(m)),
             pounds(cost_per_tonne(m)),
-        )
+        ]
         for m in plan.measures
     ]
-    about_overlap = overlap_notes(plan)
-    if about_overlap:
+    heating = next((m for m in plan.measures if m.type == "heating"), None)
+    has_overlap = heating is not None and plan.gas_left < 1
+    if has_overlap:
         # From the printed figures, so that the rows always add up to the total.
         co2_overlap = round(plan.co2_saved) - sum(round(m.co2_saved) for m in plan.measures)
         bill_overlap = round(plan.bill_saved) - sum(round(m.bill_saved) for m in plan.measures)
-        rows.append(table_row(width, "Overlap", "", kg(co2_overlap), pounds(bill_overlap)))
-    total = table_row(
-        width, "Total", pounds(plan.cost), kg(plan.co2_saved), pounds(plan.bill_saved)
-    )
+        rows.append(["Overlap", "", kg(co2_overlap), pounds(bill_overlap), "", "", ""])
+    total = ["Total", pounds(plan.cost), kg(plan.co2_saved), pounds(plan.bill_saved), "", "", ""]
 
     notes = [f"{pounds(budget - plan.cost)} of your budget is left."]
-    notes += about_overlap
-    notes += [
+    if explain:
+        notes += full_notes(plan, heating if has_overlap else None)
+    else:
+        if has_overlap:
+            notes.append("Overlap: insulation leaves less gas for the heat pump to replace.")
+        notes.append("Cost earned back: over 100% means it pays for itself before it wears out.")
+
+    title = f"Best plan for £{budget:,.0f}"
+    return "\n".join([title, "", *table(rows, total, explain), "", *notes])
+
+
+def full_notes(plan, overlapping):
+    """The notes for --explain. overlapping is the heating measure that insulation affects."""
+    notes = []
+    if overlapping:
+        notes += [
+            "Each row shows the measure on its own. Overlap: insulation leaves less gas",
+            "for the heat pump to replace, so their savings can't simply be added.",
+        ]
+        alone = cost_per_tonne(overlapping)
+        in_plan = cost_per_tonne(
+            replace(overlapping, co2_saved=overlapping.co2_saved * plan.gas_left)
+        )
+        if in_plan is not None:
+            notes.append(
+                f"With the overlap counted, the heat pump costs about {pounds(in_plan)} per "
+                f"tonne, not {pounds(alone)}."
+            )
+    return notes + [
         '"Cost earned back" is how much of the cost lower bills repay before the measure',
         "wears out, at today's prices. Over 100% means it pays for itself.",
     ]
 
-    return "\n".join(
-        [f"Best plan for £{budget:,.0f}", "", *header, line, *rows, line, total, "", *notes]
-    )
 
+def table(rows, total, explain):
+    """Lay out the rows, leaving out the columns the short report doesn't need."""
+    headings = [["", *(c[0] for c in COLUMNS)], ["Measure", *(c[1] for c in COLUMNS)]]
+    name_width = max(len(row[0]) for row in [*headings, *rows])
 
-def overlap_notes(plan):
-    heating = next((m for m in plan.measures if m.type == "heating"), None)
-    if heating is None or plan.gas_left == 1:
-        return []
-    notes = [
-        "Each row shows the measure on its own. Overlap: insulation leaves less gas",
-        "for the heat pump to replace, so their savings can't simply be added.",
-    ]
-    in_plan = cost_per_tonne(replace(heating, co2_saved=heating.co2_saved * plan.gas_left))
-    if in_plan is not None:
-        notes.append(
-            f"With the overlap counted, the heat pump costs about {pounds(in_plan)} per tonne, "
-            f"not {pounds(cost_per_tonne(heating))}."
-        )
-    return notes
+    def line(cells):
+        text = f"{cells[0]:<{name_width}}"
+        for cell, (_, _, width, in_short_report) in zip(cells[1:], COLUMNS):
+            if explain or in_short_report:
+                text += f"{cell:>{width}}"
+        return text
 
-
-def table_row(width, name, cost, co2, bills, lasts="", earned="", tonne=""):
-    row = f"{name:<{width}}{cost:>9}{co2:>13}{bills:>11}{lasts:>10}{earned:>13}{tonne:>11}"
-    return row.rstrip()
+    rule = "-" * len(line(headings[0]))
+    lines = [*map(line, headings), rule, *map(line, rows), rule, line(total)]
+    return [text.rstrip() for text in lines]
 
 
 def compare(best, greedy):

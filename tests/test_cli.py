@@ -20,7 +20,7 @@ def cells(output, name):
 
 def test_prints_the_plan(capsys):
     """Loft: £160 × 40 years ÷ £500 = 1,280%, and £500 ÷ (0.4 t × 40 years) = £31 a tonne."""
-    assert run("--budget", "600") == 0
+    assert run("--budget", "600", "--explain") == 0
     output = capsys.readouterr().out
     assert cells(output, "Loft") == "£500 400 kg £160 40 years 1,280% £31"
     assert cells(output, "Total") == "£500 400 kg £160"
@@ -30,7 +30,7 @@ def test_prints_the_plan(capsys):
 
 def test_says_when_nothing_fits(capsys):
     run("--budget", "0")
-    assert "No measure fits a budget of £0." in capsys.readouterr().out
+    assert capsys.readouterr().out == "No measure fits a budget of £0.\n"
 
 
 def test_what_if_changes_the_plan(capsys):
@@ -44,7 +44,7 @@ def test_rows_and_overlap_add_up_to_the_total(capsys):
     400 + 1,800 - 360 = 1,840 kg, and 160 + 300 - 60 = £400.
     Heat pump: £10,000 ÷ (1.8 t × 15 years) = £370 a tonne, or £463 at 80% of 1.8 t.
     """
-    run("--budget", "10500")
+    run("--budget", "10500", "--explain")
     output = capsys.readouterr().out
     assert cells(output, "Loft").startswith("£500 400 kg £160")
     assert cells(output, "Heat pump").startswith("£10,000 1,800 kg £300")
@@ -53,9 +53,20 @@ def test_rows_and_overlap_add_up_to_the_total(capsys):
     assert "costs about £463 per tonne, not £370." in output
 
 
+def test_the_short_report_leaves_out_the_details(capsys):
+    run("--budget", "10500")
+    output = capsys.readouterr().out
+    assert cells(output, "Heat pump") == "£10,000 1,800 kg £300 45%"
+    assert cells(output, "Total") == "£10,500 1,840 kg £400"
+    assert "Overlap: insulation leaves less gas" in output
+    assert "For more, add --explain" in output
+    for detail in ("Lasts", "tonne", "CO2 per £"):
+        assert detail not in output
+
+
 def test_shows_how_much_of_the_cost_is_earned_back(capsys):
     """Heat pump: £300 × 15 years = £4,500, which is 45% of £10,000."""
-    run("--budget", "10000")
+    run("--budget", "10000", "--explain")
     assert "15 years 45% £370" in cells(capsys.readouterr().out, "Heat pump")
 
 
