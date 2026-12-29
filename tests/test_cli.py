@@ -59,11 +59,12 @@ def test_rows_and_overlap_add_up_to_the_total(capsys):
 def test_the_short_report_leaves_out_the_details(capsys):
     run("--budget", "10500")
     output = capsys.readouterr().out
-    assert cells(output, "Heat pump") == "£10,000 1,800 kg £300 45%"
+    assert cells(output, "Heat pump") == "£10,000 1,800 kg £300 - 45%"
     assert cells(output, "Total") == "£10,500 1,840 kg £400"
     assert "Overlap: insulation leaves less gas" in output
+    assert "A dash means it wears out before it pays for itself." in output
     assert "For more, add --explain" in output
-    for detail in ("Lasts", "Pays", "tonne", "CO2 per £"):
+    for detail in ("Lasts", "tonne", "CO2 per £"):
         assert detail not in output
 
 
@@ -72,7 +73,7 @@ def test_shows_how_much_of_the_cost_is_earned_back(capsys):
     run("--budget", "10000", "--explain")
     output = capsys.readouterr().out
     assert "15 years - 45% £370" in cells(output, "Heat pump")
-    assert 'A dash under "Pays back in" means' in output
+    assert "A dash means" in output
 
 
 @pytest.mark.parametrize("budget", ["-1", "nan", "lots"])

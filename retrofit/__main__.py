@@ -81,7 +81,7 @@ COLUMNS = [
     ("CO2 reduced", "per year", 13, True),
     ("Bills cut", "per year", 11, True),
     ("", "Lasts", 10, False),
-    ("Pays", "back in", 12, False),
+    ("Pays", "back in", 12, True),
     ("Cost earned", "back", 13, True),
     ("Cost per", "tonne", 11, False),
 ]
@@ -120,7 +120,9 @@ def report(plan, budget, explain=False):
     else:
         if has_overlap:
             notes.append("Overlap: insulation leaves less gas for the heat pump to replace.")
-        notes.append("Cost earned back: over 100% means it pays for itself before it wears out.")
+        notes.append("Cost earned back: how much lower bills repay before it wears out.")
+    if any(payback_years(m) is None for m in plan.measures):
+        notes.append("A dash means it wears out before it pays for itself.")
 
     title = f"Best plan for £{budget:,.0f}"
     return "\n".join([title, "", *table(rows, total, explain), "", *notes])
@@ -147,8 +149,6 @@ def full_notes(plan, overlapping):
         '"Cost earned back" is how much of the cost lower bills repay before the measure',
         "wears out, at today's prices. Over 100% means it pays for itself.",
     ]
-    if any(payback_years(m) is None for m in plan.measures):
-        notes.append('A dash under "Pays back in" means it wears out before it pays for itself.')
     return notes
 
 
