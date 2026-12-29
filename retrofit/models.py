@@ -44,11 +44,6 @@ class Plan:
         return sum(m.co2_saved * self.share_kept(m) for m in self.measures)
 
     @property
-    def co2_if_added(self) -> float:
-        """What the total would be if savings didn't overlap."""
-        return sum(m.co2_saved for m in self.measures)
-
-    @property
     def bill_saved(self) -> float:
         return sum(m.bill_saved * self.share_kept(m) for m in self.measures)
 

@@ -1,13 +1,14 @@
-"""Numbers that describe one measure or a whole plan."""
+"""Numbers that describe one measure on its own."""
 
 KG_PER_TONNE = 1000
 
 
-def payback_years(cost, bill_saved):
-    """Years until bill savings cover the cost, or None if they never do."""
-    if bill_saved <= 0:
+def payback_years(measure):
+    """Years until bill savings cover the cost, or None if it wears out first."""
+    if measure.bill_saved <= 0:
         return None
-    return cost / bill_saved
+    years = measure.cost / measure.bill_saved
+    return years if years <= measure.lifetime else None
 
 
 def lifetime_tonnes(measure):

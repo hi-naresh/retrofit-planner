@@ -31,7 +31,6 @@ def test_halving_the_gas_halves_the_heat_pump_saving():
     plan = Plan((HALF, PUMP), HOME_GAS_CO2)
     assert plan.co2_saved == pytest.approx(HOME_GAS_CO2 / 2 + 500)
     assert plan.bill_saved == pytest.approx(50 + 10)
-    assert plan.co2_if_added == pytest.approx(HOME_GAS_CO2 / 2 + 1000)
 
 
 def test_order_does_not_matter():

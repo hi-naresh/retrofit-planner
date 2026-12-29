@@ -3,11 +3,12 @@
 import argparse
 import math
 import sys
+from dataclasses import replace
 from pathlib import Path
 
 from retrofit.config import CONFIG, load_config
 from retrofit.loader import check_possible, load_measures
-from retrofit.metrics import cost_per_tonne, lifetime_tonnes, payback_years
+from retrofit.metrics import cost_per_tonne, payback_years
 from retrofit.planner import best_plan, change_cost, greedy_plan
 
 
@@ -73,45 +74,83 @@ def report(plan, budget):
     if not plan.measures:
         return f"No measure fits a budget of £{budget:,.0f}."
 
-    lines = [
-        f"Best plan for £{budget:,.0f}",
-        "",
-        f"{'Measure':<26}{'Cost':>9}{'CO2 alone':>13}{'Payback':>12}"
-        f"{'Lifetime CO2':>15}{'£ per tonne':>13}",
+    width = max(len(name) for name in ["Measure", *(m.name for m in plan.measures)])
+    header = [
+        table_row(width, "", "", "CO2 reduced", "Bills cut", "", "Pays", "Cost per"),
+        table_row(width, "Measure", "Cost", "per year", "per year", "Lasts", "back in", "tonne"),
     ]
-    for m in plan.measures:
-        lines.append(
-            f"{m.name:<26}{pounds(m.cost):>9}{m.co2_saved:>10,.0f} kg"
-            f"{years(payback_years(m.cost, m.bill_saved)):>12}"
-            f"{lifetime_tonnes(m):>13.1f} t{pounds(cost_per_tonne(m)):>13}"
+    line = "-" * len(header[0])
+    rows = [
+        table_row(
+            width,
+            m.name,
+            pounds(m.cost),
+            kg(m.co2_saved),
+            pounds(m.bill_saved),
+            f"{m.lifetime:g} years",
+            years(payback_years(m)),
+            pounds(cost_per_tonne(m)),
         )
-    lines += [
-        "",
-        f"Total cost:       {pounds(plan.cost)} ({pounds(budget - plan.cost)} left)",
-        f"CO2 saved:        {plan.co2_saved:,.0f} kg a year{overlap_note(plan)}",
-        f"Bills cut by:     {pounds(plan.bill_saved)} a year",
-        f"Payback:          {years(payback_years(plan.cost, plan.bill_saved))}",
+        for m in plan.measures
     ]
-    return "\n".join(lines)
+    about_overlap = overlap_notes(plan)
+    if about_overlap:
+        # From the printed figures, so that the rows always add up to the total.
+        co2_overlap = round(plan.co2_saved) - sum(round(m.co2_saved) for m in plan.measures)
+        bill_overlap = round(plan.bill_saved) - sum(round(m.bill_saved) for m in plan.measures)
+        rows.append(table_row(width, "Overlap", "", kg(co2_overlap), pounds(bill_overlap)))
+    total = table_row(
+        width, "Total", pounds(plan.cost), kg(plan.co2_saved), pounds(plan.bill_saved)
+    )
+
+    notes = [f"{pounds(budget - plan.cost)} of your budget is left."]
+    notes += about_overlap
+    if any(payback_years(m) is None for m in plan.measures):
+        notes.append('"Never" means it wears out before it pays for itself.')
+
+    return "\n".join(
+        [f"Best plan for £{budget:,.0f}", "", *header, line, *rows, line, total, "", *notes]
+    )
 
 
-def overlap_note(plan):
-    overlap = plan.co2_if_added - plan.co2_saved
-    if overlap < 0.5:
-        return ""
-    return f" (after taking off {overlap:,.0f} kg of overlap)"
+def overlap_notes(plan):
+    heating = next((m for m in plan.measures if m.type == "heating"), None)
+    if heating is None or plan.gas_left == 1:
+        return []
+    notes = [
+        "Each row shows the measure on its own. Overlap: insulation leaves less gas",
+        "for the heat pump to replace, so their savings can't simply be added.",
+    ]
+    in_plan = cost_per_tonne(replace(heating, co2_saved=heating.co2_saved * plan.gas_left))
+    if in_plan is not None:
+        notes.append(
+            f"With the overlap counted, the heat pump costs about {pounds(in_plan)} per tonne, "
+            f"not {pounds(cost_per_tonne(heating))}."
+        )
+    return notes
+
+
+def table_row(width, name, cost, co2, bills, lasts="", payback="", tonne=""):
+    row = f"{name:<{width}}{cost:>9}{co2:>13}{bills:>11}{lasts:>10}{payback:>12}{tonne:>11}"
+    return row.rstrip()
 
 
 def compare(best, greedy):
     gap = best.co2_saved - greedy.co2_saved
-    if gap <= 0:
-        return "Greedy check: picking by CO2 per £ saves the same amount."
-    names = ", ".join(m.name for m in greedy.measures) or "nothing"
-    return f"Greedy check: picking by CO2 per £ saves {gap:,.0f} kg a year less ({names})."
+    if gap < 0.5:
+        return "Buying the most CO2 per £ first would save the same amount."
+    return f"Buying the most CO2 per £ first would save {gap:,.0f} kg a year less."
+
+
+def kg(amount):
+    return f"{round(amount):,} kg"
 
 
 def pounds(amount):
-    return "-" if amount is None else f"£{amount:,.0f}"
+    if amount is None:
+        return "-"
+    amount = round(amount)
+    return f"-£{-amount:,}" if amount < 0 else f"£{amount:,}"
 
 
 def years(number):

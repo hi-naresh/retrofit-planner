@@ -8,7 +8,7 @@ Retrofit means improving an existing home, for example with loft insulation or a
 
 1. **Input:** A CSV file of 5–8 measures for one house, and a budget the user types in.
 2. **Work:** The tool compares combinations of measures and finds the best one that fits the budget.
-3. **Output:** The chosen measures, total cost, CO2 saved, and how long they take to pay for themselves.
+3. **Output:** The chosen measures, with the cost, CO2 and bill savings of each and in total, and how long each takes to pay for itself.
 
 ## Example
 
