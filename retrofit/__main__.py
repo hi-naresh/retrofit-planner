@@ -8,7 +8,13 @@ from pathlib import Path
 
 from retrofit.config import CONFIG, load_config
 from retrofit.loader import check_possible, load_measures
-from retrofit.metrics import cost_per_tonne, payback_years, share_earned_back
+from retrofit.metrics import (
+    cost_per_tonne,
+    payback_years,
+    plan_payback_years,
+    plan_share_earned_back,
+    share_earned_back,
+)
 from retrofit.planner import best_plan, change_cost, greedy_plan
 
 
@@ -111,8 +117,17 @@ def report(plan, budget, explain=False):
         co2_overlap = round(plan.co2_saved) - sum(round(m.co2_saved) for m in plan.measures)
         bill_overlap = round(plan.bill_saved) - sum(round(m.bill_saved) for m in plan.measures)
         rows.append(["Overlap", "", kg(co2_overlap), pounds(bill_overlap), "", "", "", ""])
-    total = ["Total", pounds(plan.cost), kg(plan.co2_saved), pounds(plan.bill_saved)]
-    total += ["", "", "", ""]
+    plan_payback = plan_payback_years(plan)
+    total = [
+        "Total",
+        pounds(plan.cost),
+        kg(plan.co2_saved),
+        pounds(plan.bill_saved),
+        "",
+        years(plan_payback),
+        percent(plan_share_earned_back(plan)),
+        "",
+    ]
 
     notes = [f"{pounds(budget - plan.cost)} of your budget is left."]
     if explain:
@@ -121,7 +136,7 @@ def report(plan, budget, explain=False):
         if has_overlap:
             notes.append("Overlap: insulation leaves less gas for the heat pump to replace.")
         notes.append("Cost earned back: how much lower bills repay before it wears out.")
-    if any(payback_years(m) is None for m in plan.measures):
+    if None in [plan_payback, *(payback_years(m) for m in plan.measures)]:
         notes.append("A dash means it wears out before it pays for itself.")
 
     title = f"Best plan for £{budget:,.0f}"
@@ -148,6 +163,7 @@ def full_notes(plan, overlapping):
     notes += [
         '"Cost earned back" is how much of the cost lower bills repay before the measure',
         "wears out, at today's prices. Over 100% means it pays for itself.",
+        "The total stops counting each measure when it wears out, and replaces nothing.",
     ]
     return notes
 

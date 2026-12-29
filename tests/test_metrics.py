@@ -2,10 +2,25 @@
 
 import pytest
 
-from retrofit.metrics import cost_per_tonne, lifetime_tonnes, payback_years, share_earned_back
-from retrofit.models import Measure
+from retrofit.metrics import (
+    cost_per_tonne,
+    lifetime_tonnes,
+    payback_years,
+    plan_payback_years,
+    plan_share_earned_back,
+    saving_periods,
+    share_earned_back,
+)
+from retrofit.models import Measure, Plan
 
 A = Measure("A", cost=500, co2_saved=200, bill_saved=100, lifetime=40)
+
+LOFT = Measure("Loft", 750, 435, 190, 42, "insulation")
+WALLS = Measure("Walls", 2200, 457, 200, 42, "insulation")
+FLOOR = Measure("Floor", 2300, 126, 55, 42, "insulation")
+DRAUGHTS = Measure("Draughts", 250, 126, 55, 10, "insulation")
+HEAT_PUMP = Measure("Heat pump", 12000, 1396, 17, 15, "heating")
+SOLAR = Measure("Solar", 7600, 521, 255, 25)
 
 
 @pytest.mark.parametrize(
@@ -43,3 +58,33 @@ def test_cost_per_tonne():
 
 def test_no_cost_per_tonne_when_nothing_is_saved():
     assert cost_per_tonne(Measure("Z", 500, 0, 100, 40)) is None
+
+
+@pytest.mark.parametrize(
+    "measures, payback, share",
+    [
+        ((LOFT, WALLS, FLOOR, DRAUGHTS), 11.1, 3.50),
+        ((DRAUGHTS, HEAT_PUMP, SOLAR), None, 0.36),
+        ((LOFT, WALLS, DRAUGHTS, HEAT_PUMP, SOLAR), 40.4, 1.03),
+    ],
+    ids=["£8,000", "£20,000", "£25,000"],
+)
+def test_payback_of_a_whole_plan(measures, payback, share):
+    """£8,000: £500 a year for 10 years, then £445 a year for the last £500, is 11.1 years."""
+    plan = Plan(measures, home_gas_co2=1823)
+    assert plan_payback_years(plan) == (payback and pytest.approx(payback, abs=0.05))
+    assert plan_share_earned_back(plan) == pytest.approx(share, abs=0.005)
+
+
+def test_heat_pump_saves_more_once_the_insulation_wears_out():
+    """Insulation halves the gas for 10 years, so the heat pump saves £50, then £100."""
+    insulation = Measure("Insulation", 100, 500, 20, 10, "insulation")
+    heat_pump = Measure("Heat pump", 100, 800, 100, 15, "heating")
+    assert saving_periods(Plan((insulation, heat_pump), 1000)) == [(10, 70), (5, 100)]
+
+
+def test_no_payback_when_later_years_lose_the_money_again():
+    """£20 a year for 10 years covers £100, then the heater adds £10 a year for 20 years."""
+    saver = Measure("Saver", 100, 10, 30, 10)
+    heater = Measure("Heater", 0, 10, -10, 30)
+    assert plan_payback_years(Plan((saver, heater), 1000)) is None
