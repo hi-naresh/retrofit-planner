@@ -6,6 +6,7 @@ from retrofit.metrics import (
     cost_per_tonne,
     lifetime_bills,
     payback_years,
+    plan_bills_after,
     plan_lifetime_bills,
     plan_payback_years,
 )
@@ -95,6 +96,31 @@ def report(plan, budget, explain=False, normal=None, sort="payback"):
         notes.append("A measure with a minus under Bills cut adds to your bills.")
 
     return "\n".join([title, "", *table(rows, totals, explain), "", *notes])
+
+
+def timeline(plan, cautious=False):
+    """How much of the cost has come back after 2, 5 and 10 years, for the whole plan."""
+    lines = [
+        "Getting your money back" + (", with lower savings" if cautious else ""),
+        "",
+        "               Bills saved   Share of cost   Still to",
+        "                    so far       recovered    recover",
+        "-----------------------------------------------------",
+    ]
+    for after in (2, 5, 10):
+        saved = round(plan_bills_after(plan, after))
+        recovered = min(max(saved, 0), plan.cost)
+        left = max(plan.cost - saved, 0)
+        lines.append(
+            f"{f'After {after} years':<14}{pounds(saved):>12}"
+            f"{share(recovered, plan.cost):>16}{pounds(left):>11}"
+        )
+    payback = plan_payback_years(plan)
+    if payback is None:
+        lines += ["", "The plan wears out before it pays for itself."]
+    else:
+        lines += ["", f"Fully paid back after {years(payback)}."]
+    return "\n".join(lines)
 
 
 def total_row(name, plan):

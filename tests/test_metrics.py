@@ -7,6 +7,7 @@ from retrofit.metrics import (
     lifetime_bills,
     lifetime_tonnes,
     payback_years,
+    plan_bills_after,
     plan_lifetime_bills,
     plan_payback_years,
     saving_periods,
@@ -64,6 +65,13 @@ def test_payback_of_a_whole_plan(measures, payback, bills):
     plan = Plan(measures, home_gas_co2=1823)
     assert plan_payback_years(plan) == (payback and pytest.approx(payback, abs=0.05))
     assert plan_lifetime_bills(plan) == pytest.approx(bills, abs=1)
+
+
+@pytest.mark.parametrize("years, saved", [(2, 1000), (10, 5000), (12, 5890), (50, 19240)])
+def test_bills_saved_after_some_years(years, saved):
+    """£500 a year for 10 years, then £445 once the draught-proofing wears out."""
+    plan = Plan((LOFT, WALLS, FLOOR, DRAUGHTS), home_gas_co2=1823)
+    assert plan_bills_after(plan, years) == pytest.approx(saved)
 
 
 def test_heat_pump_saves_more_once_the_insulation_wears_out():

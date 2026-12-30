@@ -43,6 +43,7 @@ For more, add --explain
 | `--cautious` | Show what the same plan saves if the measures perform worse than expected. |
 | `--change-cost NAME PERCENT` | Change the cost of one measure by a percentage. |
 | `--sort {payback,bills,co2}` | Order the measures by fastest payback (default), bills cut or CO2 reduced. The plan stays the same. |
+| `--timeline` | Show how much of the cost has come back after 2, 5 and 10 years. |
 | `--config FOLDER` | Read the config files from another folder. |
 
 For example, to see the plan if heat pumps were 20% cheaper:
