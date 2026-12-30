@@ -57,6 +57,9 @@ def test_grant_is_taken_off_unless_turned_off(capsys, tmp_path):
     assert heat_pump("--change-cost", "Heat pump", "10") == ("£7,000", True)
     assert heat_pump("--no-grant") == ("£10,000", False)
 
+    main(["--budget", "20000", "--config", str(config), "--explain"])
+    assert "Cost per tonne is what you pay, after the grant." in capsys.readouterr().out
+
 
 def test_rows_and_overlap_add_up_to_the_total(capsys):
     """The loft saves 20% of the gas, so the heat pump loses 20% of 1,800 kg and £300.

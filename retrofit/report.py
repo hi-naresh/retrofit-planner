@@ -89,6 +89,8 @@ def report(plan, budget, explain=False, normal=None, sort="payback"):
     for m in plan.measures:
         if m.grant:
             notes += grant_notes(m)
+            if explain:
+                notes.append("Cost per tonne is what you pay, after the grant.")
     notes += [
         "Bills saved over its life: energy bills you avoid until it wears out, at today's",
         "prices, before taking off the cost. It is money you don't spend, not money paid to you.",
