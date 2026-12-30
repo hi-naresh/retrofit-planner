@@ -2,7 +2,7 @@ from pathlib import Path
 
 import pytest
 
-from retrofit.__main__ import main
+from retrofit.cli import main
 
 
 def run(*args):
