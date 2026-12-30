@@ -49,6 +49,15 @@ def plan_lifetime_bills(plan):
     return sum(length * saving for length, saving in saving_periods(plan))
 
 
+def plan_bills_after(plan, years):
+    """£ of energy bills avoided in the first years, as measures wear out."""
+    saved = start = 0
+    for length, saving in saving_periods(plan):
+        saved += min(length, max(years - start, 0)) * saving
+        start += length
+    return saved
+
+
 def saving_periods(plan):
     """How many years the plan saves each amount: [(years, £ a year), ...].
 

@@ -7,7 +7,7 @@ from pathlib import Path
 
 from retrofit.config import CONFIG, load_config
 from retrofit.planner import best_plan, change_cost, greedy_plan, same_measures
-from retrofit.report import SORTS, compare, compare_cautious, report
+from retrofit.report import SORTS, compare, compare_cautious, report, timeline
 
 
 def main(argv=None):
@@ -32,6 +32,9 @@ def main(argv=None):
     else:
         print(report(best, args.budget, args.explain, sort=args.sort))
         more = compare(best, greedy_plan(measures, args.budget, home_gas_co2))
+    if args.timeline:
+        print()
+        print(timeline(checked if lower else best, cautious=args.cautious))
     print()
     print(more if args.explain else "For more, add --explain")
     return 0
@@ -63,6 +66,9 @@ def parse_args(argv):
     )
     parser.add_argument(
         "--sort", choices=SORTS, default="payback", help="which measures to list first"
+    )
+    parser.add_argument(
+        "--timeline", action="store_true", help="show the money back after 2, 5 and 10 years"
     )
     parser.add_argument("--explain", action="store_true", help="show every column and fuller notes")
     return parser.parse_args(argv)
