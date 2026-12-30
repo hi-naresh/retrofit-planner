@@ -86,6 +86,9 @@ def report(plan, budget, explain=False, normal=None, sort="payback"):
     else:
         if has_overlap:
             notes.append("Overlap: insulation leaves less gas for the heat pump to replace.")
+    for m in plan.measures:
+        if m.grant:
+            notes += grant_notes(m)
     notes += [
         "Bills saved over its life: energy bills you avoid until it wears out, at today's",
         "prices, before taking off the cost. It is money you don't spend, not money paid to you.",
@@ -96,6 +99,17 @@ def report(plan, budget, explain=False, normal=None, sort="payback"):
         notes.append("A measure with a minus under Bills cut adds to your bills.")
 
     return "\n".join([title, "", *table(rows, totals, explain), "", *notes])
+
+
+def grant_notes(heat_pump):
+    return [
+        f"Grant: the heat pump is {pounds(heat_pump.cost + heat_pump.grant)}, less "
+        f"{pounds(heat_pump.grant)} from the Boiler Upgrade Scheme.",
+        "You are likely to qualify if you own the home, it is in England or Wales, and the",
+        "heat pump replaces a boiler or electric heating. Most new builds and social housing",
+        "don't qualify, nor do homes already funded for a heat pump. Your installer confirms it.",
+        "To plan without the grant, add --no-grant",
+    ]
 
 
 def timeline(plan, cautious=False):

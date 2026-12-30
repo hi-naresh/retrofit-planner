@@ -6,7 +6,7 @@ import sys
 from pathlib import Path
 
 from retrofit.config import CONFIG, load_config
-from retrofit.planner import best_plan, change_cost, greedy_plan, same_measures
+from retrofit.planner import best_plan, change_cost, greedy_plan, same_measures, use_grants
 from retrofit.report import SORTS, compare, compare_cautious, report, timeline
 
 
@@ -45,7 +45,7 @@ def load(args, cautious=False):
     if args.change_cost:
         name, percent = args.change_cost
         measures = change_cost(measures, name, parse_percent(percent))
-    return measures, home_gas_co2
+    return use_grants(measures, wanted=not args.no_grant), home_gas_co2
 
 
 def parse_args(argv):
@@ -63,6 +63,9 @@ def parse_args(argv):
         nargs=2,
         metavar=("NAME", "PERCENT"),
         help='what-if: change one cost, such as "Air source heat pump" 20',
+    )
+    parser.add_argument(
+        "--no-grant", action="store_true", help="plan without the heat pump grant"
     )
     parser.add_argument(
         "--sort", choices=SORTS, default="payback", help="which measures to list first"

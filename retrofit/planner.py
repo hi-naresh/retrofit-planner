@@ -44,6 +44,15 @@ def co2_per_pound(measure):
     return measure.co2_saved / measure.cost
 
 
+def use_grants(measures, wanted=True):
+    """Return a copy of the list with each grant taken off the cost, or left out if not wanted."""
+    result = []
+    for m in measures:
+        grant = min(m.grant, m.cost) if wanted else 0
+        result.append(replace(m, cost=m.cost - grant, grant=grant))
+    return result
+
+
 def same_measures(plan, measures, home_gas_co2):
     """The same choice as the plan, with the savings from another list of measures."""
     names = [m.name for m in plan.measures]
