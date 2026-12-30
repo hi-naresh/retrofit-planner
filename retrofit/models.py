@@ -44,7 +44,8 @@ class Plan:
 
     @property
     def co2_saved(self) -> float:
-        return sum(m.co2_saved * self.share_kept(m) for m in self.measures)
+        """Rounded far below a gram, because equal plans can come out as 1760 and 1760.0000000000002."""
+        return round(sum(m.co2_saved * self.share_kept(m) for m in self.measures), 6)
 
     @property
     def bill_saved(self) -> float:
