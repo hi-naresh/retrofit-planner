@@ -9,7 +9,7 @@ from pathlib import Path
 
 import pytest
 
-from retrofit.config import load_config
+from retrofit.config import CONFIG, load_config
 
 ROUND_NUMBERS = Path(__file__).parent / "config"
 
@@ -26,13 +26,27 @@ def change(path, edit):
     path.write_text(json.dumps(content), encoding="utf-8")
 
 
-def savings(folder):
-    measures, _ = load_config(folder)
+def savings(folder, cautious=False):
+    measures, _ = load_config(folder, cautious)
     return {m.name: (m.co2_saved, m.bill_saved) for m in measures}
 
 
-def test_the_real_config_loads():
-    load_config()
+@pytest.mark.parametrize("cautious", [False, True])
+def test_the_real_config_loads(cautious):
+    load_config(cautious=cautious)
+
+
+def test_every_real_number_has_a_link_to_its_source():
+    shared = json.loads((CONFIG / "assumptions.json").read_text(encoding="utf-8"))
+    home = json.loads((CONFIG / "home.json").read_text(encoding="utf-8"))
+    entries = [*shared.values(), home["gas_kwh"]]
+    for measure in home["measures"]:
+        entries += [entry for key, entry in measure.items() if key not in ("name", "type")]
+    for entry in entries:
+        assert entry["source"].startswith("https://"), entry
+        if "cautious" in entry:
+            assert entry["cautious_source"].startswith("https://"), entry
+            assert entry["cautious_note"], entry
 
 
 def test_savings_match_the_sums_done_by_hand():
@@ -47,6 +61,17 @@ def test_savings_match_the_sums_done_by_hand():
         "Loft": (400, 160), "Heat pump": (1800, 300), "Solar": (394, 219),
     }
     assert load_config(ROUND_NUMBERS)[1] == 2000
+
+
+def test_cautious_numbers_are_used_only_where_there_is_one():
+    """Loft: 15% of 10,000 = 1,500 kWh. 1,500 × 0.2 = 300 kg and × £0.08 = £120.
+
+    Heat pump: 8,000 ÷ 2 = 4,000 kWh of electricity.
+    2,000 − 4,000 × 0.1 = 1,600 kg. £800 − 4,000 × £0.25 = −£200, so bills go up.
+    """
+    assert savings(ROUND_NUMBERS, cautious=True) == {
+        "Loft": (300, 120), "Heat pump": (1600, -200), "Solar": (394, 219),
+    }
 
 
 def test_doubling_the_gas_doubles_what_depends_on_it(config):
@@ -81,6 +106,9 @@ def test_a_missing_assumption_is_named(config):
         ({"name": "Second pump", "type": "heating"}, "Second pump: only one heating measure"),
         ({"name": "Walls", "type": "insulation", "gas_saved_percent": 150}, "Walls: gas_saved"),
         ({"name": "Windows", "type": "magic"}, "Windows: type is not one of"),
+        ({"type": "heating"}, "the measure has no name"),
+        ({"name": "Walls", "type": "insulation", "gas_saved_percent": 90}, "saves 2,200 kg"),
+        ({"name": "Walls", "type": "heating", "cost": -5}, "Walls: cost must be"),
     ],
 )
 def test_a_measure_that_cannot_be_used_is_named(config, extra, reason):

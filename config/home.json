@@ -2,55 +2,121 @@
   "gas_kwh": {
     "value": 10000,
     "unit": "kWh a year",
-    "source": "2024 median for England and Wales"
+    "source": "https://assets.publishing.service.gov.uk/media/6a2925376d178a6fb7e31fe8/NEED-report-june-2026.pdf",
+    "note": "Table 2.1: 2024 median for England and Wales"
   },
   "measures": [
     {
       "name": "Loft insulation",
       "type": "insulation",
-      "cost": 750,
-      "lifetime": 42,
-      "gas_saved_percent": 23.84,
-      "source": "Energy Saving Trust: £190 a year ÷ 7.97p = 2,384 kWh"
+      "cost": {
+        "value": 750,
+        "source": "https://energysavingtrust.org.uk/advice/roof-and-loft-insulation/",
+        "note": "From no insulation to 270 mm"
+      },
+      "lifetime": {
+        "value": 42,
+        "source": "https://www.ofgem.gov.uk/sites/default/files/2021-06/eco3_measures_table_v3.8_0.pdf"
+      },
+      "gas_saved_percent": {
+        "value": 23.84,
+        "cautious": 17.34,
+        "source": "https://energysavingtrust.org.uk/advice/roof-and-loft-insulation/",
+        "note": "Worked out: the page says £190 a year. £190 ÷ 7.97p = 2,384 kWh of the home's 10,000",
+        "cautious_source": "https://www.ofgem.gov.uk/news/changes-energy-price-cap-between-1-january-and-31-march-2027",
+        "cautious_note": "Our choice: the page doesn't give its gas price. At January's 10.96p, £190 is only 1,734 kWh"
+      }
     },
     {
       "name": "Cavity wall insulation",
       "type": "insulation",
-      "cost": 2200,
-      "lifetime": 42,
-      "gas_saved_percent": 25.09,
-      "source": "Energy Saving Trust: £200 a year ÷ 7.97p = 2,509 kWh"
+      "cost": {
+        "value": 2200,
+        "source": "https://energysavingtrust.org.uk/advice/cavity-wall-insulation/"
+      },
+      "lifetime": {
+        "value": 42,
+        "source": "https://www.ofgem.gov.uk/sites/default/files/2021-06/eco3_measures_table_v3.8_0.pdf"
+      },
+      "gas_saved_percent": {
+        "value": 25.09,
+        "cautious": 18.25,
+        "source": "https://energysavingtrust.org.uk/advice/cavity-wall-insulation/",
+        "note": "Worked out: the page says £200 a year. £200 ÷ 7.97p = 2,509 kWh of the home's 10,000",
+        "cautious_source": "https://www.ofgem.gov.uk/news/changes-energy-price-cap-between-1-january-and-31-march-2027",
+        "cautious_note": "Our choice: the page doesn't give its gas price. At January's 10.96p, £200 is only 1,825 kWh"
+      }
     },
     {
       "name": "Floor insulation",
       "type": "insulation",
-      "cost": 2300,
-      "lifetime": 42,
-      "gas_saved_percent": 6.9,
-      "source": "Energy Saving Trust: £55 a year ÷ 7.97p = 690 kWh. Cost is the middle of £1,400 to £3,200"
+      "cost": {
+        "value": 2300,
+        "source": "https://energysavingtrust.org.uk/advice/floor-insulation/",
+        "note": "Our choice: the middle of the page's £1,400 to £3,200"
+      },
+      "lifetime": {
+        "value": 42,
+        "source": "https://www.ofgem.gov.uk/sites/default/files/2021-06/eco3_measures_table_v3.8_0.pdf"
+      },
+      "gas_saved_percent": {
+        "value": 6.9,
+        "cautious": 5.02,
+        "source": "https://energysavingtrust.org.uk/advice/floor-insulation/",
+        "note": "Worked out: the page says £55 a year. £55 ÷ 7.97p = 690 kWh of the home's 10,000",
+        "cautious_source": "https://www.ofgem.gov.uk/news/changes-energy-price-cap-between-1-january-and-31-march-2027",
+        "cautious_note": "Our choice: the page doesn't give its gas price. At January's 10.96p, £55 is only 502 kWh"
+      }
     },
     {
       "name": "Draught-proofing",
       "type": "insulation",
-      "cost": 250,
-      "lifetime": 10,
-      "gas_saved_percent": 6.9,
-      "source": "Energy Saving Trust: £55 a year ÷ 7.97p = 690 kWh"
+      "cost": {
+        "value": 250,
+        "source": "https://energysavingtrust.org.uk/advice/draught-proofing/"
+      },
+      "lifetime": {
+        "value": 10,
+        "source": "https://www.ofgem.gov.uk/sites/default/files/2021-06/eco3_measures_table_v3.8_0.pdf"
+      },
+      "gas_saved_percent": {
+        "value": 6.9,
+        "cautious": 5.02,
+        "source": "https://energysavingtrust.org.uk/advice/draught-proofing/",
+        "note": "Worked out: the page says £55 a year. £55 ÷ 7.97p = 690 kWh of the home's 10,000",
+        "cautious_source": "https://www.ofgem.gov.uk/news/changes-energy-price-cap-between-1-january-and-31-march-2027",
+        "cautious_note": "Our choice: the page doesn't give its gas price. At January's 10.96p, £55 is only 502 kWh"
+      }
     },
     {
       "name": "Air source heat pump",
       "type": "heating",
-      "cost": 12000,
-      "lifetime": 15,
-      "source": "Energy Saving Trust, before any grant"
+      "cost": {
+        "value": 12000,
+        "source": "https://energysavingtrust.org.uk/renewable-energy/heat/air-source-heat-pumps",
+        "note": "We take this as the price before any grant. The page doesn't say"
+      },
+      "lifetime": {
+        "value": 15,
+        "source": "https://www.ofgem.gov.uk/sites/default/files/2021-06/eco3_measures_table_v3.8_0.pdf"
+      }
     },
     {
       "name": "Solar panels",
       "type": "solar",
-      "cost": 7600,
-      "lifetime": 25,
-      "solar_kw": 4.5,
-      "source": "Energy Saving Trust"
+      "cost": {
+        "value": 7600,
+        "source": "https://energysavingtrust.org.uk/advice/solar-panels/"
+      },
+      "lifetime": {
+        "value": 25,
+        "source": "https://www.ofgem.gov.uk/sites/default/files/2021-06/eco3_measures_table_v3.8_0.pdf"
+      },
+      "solar_kw": {
+        "value": 4.5,
+        "source": "https://energysavingtrust.org.uk/advice/solar-panels/",
+        "note": "The page's average system"
+      }
     }
   ]
 }

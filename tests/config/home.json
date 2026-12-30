@@ -1,7 +1,7 @@
 {
   "gas_kwh": {"value": 10000},
   "measures": [
-    {"name": "Loft", "type": "insulation", "cost": 500, "lifetime": 40, "gas_saved_percent": 20},
+    {"name": "Loft", "type": "insulation", "cost": 500, "lifetime": 40, "gas_saved_percent": {"value": 20, "cautious": 15}},
     {"name": "Heat pump", "type": "heating", "cost": 10000, "lifetime": 15},
     {"name": "Solar", "type": "solar", "cost": 5000, "lifetime": 25, "solar_kw": 5}
   ]

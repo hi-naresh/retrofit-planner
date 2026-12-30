@@ -7,7 +7,6 @@ from dataclasses import replace
 from pathlib import Path
 
 from retrofit.config import CONFIG, load_config
-from retrofit.loader import check_possible, load_measures
 from retrofit.metrics import (
     cost_per_tonne,
     payback_years,
@@ -22,12 +21,7 @@ def main(argv=None):
     args = parse_args(argv)
 
     try:
-        measures, home_gas_co2 = load_config(args.config)
-        skipped = []
-        if args.data:
-            loaded = load_measures(args.data)
-            measures, skipped = loaded.measures, loaded.skipped
-        check_possible(measures, home_gas_co2)
+        measures, home_gas_co2 = load_config(args.config, args.cautious)
         if args.change_cost:
             name, percent = args.change_cost
             measures = change_cost(measures, name, parse_percent(percent))
@@ -35,10 +29,9 @@ def main(argv=None):
         print(f"Error: {error}", file=sys.stderr)
         return 1
 
-    for line, reason in skipped:
-        print(f"Skipped line {line}: {reason}")
-
     best = best_plan(measures, args.budget, home_gas_co2)
+    if args.cautious:
+        print("Using the cautious numbers")
     print(report(best, args.budget, args.explain))
     if args.explain:
         print()
@@ -56,7 +49,9 @@ def parse_args(argv):
     )
     parser.add_argument("--budget", type=budget, required=True, help="pounds, such as 8000")
     parser.add_argument("--config", type=Path, default=CONFIG, help="folder of assumptions")
-    parser.add_argument("--data", help="CSV file of measures, instead of the config's")
+    parser.add_argument(
+        "--cautious", action="store_true", help="what-if: use the lower savings in the config"
+    )
     parser.add_argument(
         "--change-cost",
         nargs=2,

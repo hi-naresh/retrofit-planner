@@ -3,7 +3,6 @@
 import json
 from pathlib import Path
 
-from retrofit.loader import check_fits
 from retrofit.models import Measure
 
 CONFIG = Path(__file__).parent.parent / "config"
@@ -23,12 +22,12 @@ LIMITS = {
 }
 
 
-def load_config(folder=CONFIG):
+def load_config(folder=CONFIG, cautious=False):
     """Return the home's measures and its gas emissions in kg a year."""
-    shared = read_json(folder / "assumptions.json")
+    shared = read_json(folder / "assumptions.json", cautious)
     assume = {key: number(shared, key, *limits) for key, limits in LIMITS.items()}
 
-    home = read_json(folder / "home.json")
+    home = read_json(folder / "home.json", cautious)
     gas_kwh = number(home, "gas_kwh", 1, 1_000_000)
     if not home.get("measures"):
         raise ValueError("home.json has no measures")
@@ -40,7 +39,9 @@ def load_config(folder=CONFIG):
         except ValueError as error:
             raise ValueError(f"{row.get('name')}: {error}") from None
         measures.append(measure)
-    return measures, round(gas_kwh * assume["gas_co2"])
+    home_gas_co2 = round(gas_kwh * assume["gas_co2"])
+    check_possible(measures, home_gas_co2)
+    return measures, home_gas_co2
 
 
 def build(row, gas_kwh, assume):
@@ -48,12 +49,14 @@ def build(row, gas_kwh, assume):
 
     Savings are rounded to whole kg and £. The inputs aren't more exact than that.
     """
+    if not row.get("name"):
+        raise ValueError("the measure has no name")
     kind = row.get("type")
     if kind not in RULES:
         raise ValueError(f"type is not one of {', '.join(RULES)}: {kind!r}")
     co2_saved, bill_saved = RULES[kind](row, gas_kwh, assume)
     return Measure(
-        name=row.get("name"),
+        name=row["name"],
         cost=number(row, "cost", 0, 1_000_000),
         co2_saved=round(co2_saved),
         bill_saved=round(bill_saved),
@@ -88,6 +91,25 @@ def solar(row, gas_kwh, assume):
 RULES = {"insulation": insulation, "heating": heat_pump, "solar": solar}
 
 
+def check_fits(measure, others):
+    """Raise ValueError if this measure can't be used alongside the others."""
+    if measure.name in [m.name for m in others]:
+        raise ValueError(f"duplicate name: {measure.name}")
+    if measure.type == "heating" and "heating" in [m.type for m in others]:
+        raise ValueError("only one heating measure is supported")
+
+
+def check_possible(measures, home_gas_co2):
+    """Raise ValueError if insulation or heating would save more gas than the home burns."""
+    for kind in ("insulation", "heating"):
+        saved = sum(m.co2_saved for m in measures if m.type == kind)
+        if saved > home_gas_co2:
+            raise ValueError(
+                f"{kind} saves {saved:,.0f} kg a year, but the home's gas "
+                f"only emits {home_gas_co2:,.0f} kg"
+            )
+
+
 def number(content, key, low, high):
     """Read a number written as 5 or as {"value": 5, ...}, and check its limits."""
     found = content.get(key)
@@ -98,8 +120,13 @@ def number(content, key, low, high):
     return found
 
 
-def read_json(path):
+def read_json(path, cautious=False):
+    """Read a file. If cautious, use the cautious number wherever there is one."""
+
+    def choose(found):
+        return found["cautious"] if cautious and "cautious" in found else found
+
     try:
-        return json.loads(path.read_text(encoding="utf-8"))
+        return json.loads(path.read_text(encoding="utf-8"), object_hook=choose)
     except json.JSONDecodeError as error:
         raise ValueError(f"{path.name} is not valid JSON: {error}") from None

@@ -3,9 +3,6 @@
 from dataclasses import dataclass
 
 
-TYPES = ("insulation", "heating", "other")
-
-
 @dataclass(frozen=True)
 class Measure:
     """One home improvement, such as loft insulation."""
@@ -15,7 +12,7 @@ class Measure:
     co2_saved: float   # kg a year
     bill_saved: float  # £ a year (negative if bills go up)
     lifetime: float    # years
-    type: str = "other"  # one of TYPES
+    type: str = "other"  # insulation, heating or other
 
 
 @dataclass(frozen=True)

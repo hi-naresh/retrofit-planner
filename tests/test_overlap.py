@@ -1,10 +1,8 @@
 """Insulation leaves less gas, so a heat pump saves less. Expected values are worked by hand."""
 
-from pathlib import Path
-
 import pytest
 
-from retrofit.loader import load_measures
+from retrofit.config import load_config
 from retrofit.models import Measure, Plan
 from retrofit.planner import best_plan, greedy_plan
 
@@ -12,11 +10,11 @@ HOME_GAS_CO2 = 1823  # 10,000 kWh of gas × 0.18231 kg per kWh
 HALF = Measure("Half the gas", 100, HOME_GAS_CO2 / 2, 50, 40, "insulation")
 PUMP = Measure("Heat pump", 1000, 1000, 20, 15, "heating")
 SOLAR = Measure("Solar", 500, 300, 100, 25, "other")
-DATA = Path(__file__).parent.parent / "data" / "measures.csv"
 
 
 def real_plan(budget, choose=best_plan):
-    return choose(load_measures(DATA).measures, budget, HOME_GAS_CO2)
+    measures, home_gas_co2 = load_config()
+    return choose(measures, budget, home_gas_co2)
 
 
 def names(plan):

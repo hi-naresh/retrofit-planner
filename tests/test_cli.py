@@ -4,8 +4,6 @@ import pytest
 
 from retrofit.__main__ import main
 
-HEADER = "name,cost,co2_saved,bill_saved,lifetime,type\n"
-
 
 def run(*args):
     """Use the round numbers in tests/config, so editing config/ can't break a test."""
@@ -83,21 +81,14 @@ def test_rejects_a_bad_budget(budget):
         run(f"--budget={budget}")
 
 
-@pytest.mark.parametrize("option", ["--data", "--config"])
-def test_missing_file_is_a_clear_error(capsys, option):
-    assert main(["--budget", "2000", option, "nope"]) == 1
+def test_missing_folder_is_a_clear_error(capsys):
+    assert main(["--budget", "2000", "--config", "nope"]) == 1
     assert "nope" in capsys.readouterr().err
 
 
-def test_reports_skipped_rows(tmp_path, capsys):
-    path = tmp_path / "bad.csv"
-    path.write_text(HEADER + "Loft,x,1,1,1,other\n")
-    run("--budget", "2000", "--data", str(path))
-    assert "Skipped line 2: cost is not a number: 'x'" in capsys.readouterr().out
-
-
-def test_refuses_to_save_more_gas_than_the_home_burns(tmp_path, capsys):
-    path = tmp_path / "too-good.csv"
-    path.write_text(HEADER + "Loft,1,1200,1,1,insulation\nWalls,1,1200,1,1,insulation\n")
-    assert run("--budget", "2000", "--data", str(path)) == 1
-    assert "insulation saves 2,400 kg a year" in capsys.readouterr().err
+def test_cautious_numbers(capsys):
+    """Loft: 15% of 10,000 kWh, not 20%, so 300 kg and £120."""
+    run("--budget", "600", "--cautious")
+    output = capsys.readouterr().out
+    assert output.startswith("Using the cautious numbers\n")
+    assert cells(output, "Loft").startswith("£500 300 kg £120")
