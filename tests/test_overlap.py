@@ -46,13 +46,14 @@ def test_heat_pump_saves_nothing_when_no_gas_is_left():
 
 
 def test_overlap_changes_the_best_plan_at_15000():
-    """Simply adding picks loft, cavity walls and a heat pump, for 2,288 kg."""
+    """Simply adding picks all the insulation and solar, for 1,665 kg. It really saves 1,443.
+
+    Loft saves 23.84% of 10,000 kWh, leaving 7,616. Walls save 25.09% of that, leaving 5,705.
+    The 4,295 kWh saved is 783 kg. The heat pump saves 57.05% of its 1,396 kg: 796 kg.
+    """
     plan = real_plan(15000)
-    assert names(plan) == {
-        "Loft insulation", "Cavity wall insulation", "Floor insulation",
-        "Draught-proofing", "Solar panels",
-    }
-    assert plan.co2_saved == pytest.approx(1665)
+    assert names(plan) == {"Loft insulation", "Cavity wall insulation", "Air source heat pump"}
+    assert plan.co2_saved == pytest.approx(1579, abs=1)
 
 
 def test_greedy_loses_on_the_real_data_at_20000():
