@@ -75,6 +75,7 @@ def build(row, gas_kwh, assume):
         bill_saved=round(bill_saved),
         lifetime=number(row, "lifetime", 1, 100),
         type="other" if kind == "solar" else kind,
+        grant=number(row, "grant", 0, 1_000_000) if "grant" in row else 0,
     )
 
 

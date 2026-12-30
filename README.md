@@ -25,13 +25,21 @@ Measure                    Cost     per year   per year     Lasts     back in  o
 Loft insulation            £750       435 kg       £190  42 years   3.9 years         £7,980
 Draught-proofing           £250       126 kg        £55  10 years   4.5 years           £550
 Cavity wall insulation   £2,200       457 kg       £200  42 years  11.0 years         £8,400
-Floor insulation         £2,300       126 kg        £55  42 years  41.8 years         £2,310
+Air source heat pump     £4,500     1,396 kg        £17  15 years           -           £255
+Overlap                              -780 kg        -£9                                -£137
 --------------------------------------------------------------------------------------------
-Total                    £5,500     1,144 kg       £500            11.1 years        £19,240
+Total                    £7,700     1,634 kg       £453            18.0 years        £17,048
 
-£2,500 of your budget is left.
+£300 of your budget is left.
+Overlap: insulation leaves less gas for the heat pump to replace.
+Grant: the heat pump is £12,000, less £7,500 from the Boiler Upgrade Scheme.
+You are likely to qualify if you own the home, it is in England or Wales, and the
+heat pump replaces a boiler or electric heating. Most new builds and social housing
+don't qualify, nor do homes already funded for a heat pump. Your installer confirms it.
+To plan without the grant, add --no-grant
 Bills saved over its life: energy bills you avoid until it wears out, at today's
 prices, before taking off the cost. It is money you don't spend, not money paid to you.
+A dash means it wears out before it pays for itself.
 
 For more, add --explain
 ```
@@ -42,6 +50,7 @@ For more, add --explain
 | `--explain` | Add cost per tonne of CO2, bills saved as a share of cost, and fuller notes. |
 | `--cautious` | Show what the same plan saves if the measures perform worse than expected. |
 | `--change-cost NAME PERCENT` | Change the cost of one measure by a percentage. |
+| `--no-grant` | Plan without the £7,500 heat pump grant, which is taken off by default. |
 | `--sort {payback,bills,co2}` | Order the measures by fastest payback (default), bills cut or CO2 reduced. The plan stays the same. |
 | `--timeline` | Show how much of the cost has come back after 2, 5 and 10 years. |
 | `--config FOLDER` | Read the config files from another folder. |
@@ -84,7 +93,7 @@ Insulation and heat pumps both save gas, so their savings can't simply be added 
 ## Limitations
 
 - Overlap is modelled between insulation and a heat pump, but not between two insulation measures, whose savings are added together. Plans with several may overstate the saving.
-- The £12,000 heat pump cost is treated as the price before any grant, and no grant is taken off. The source doesn't say whether it already includes one.
+- The £7,500 grant is only for some homes in England and Wales, and the planner doesn't check yours. The £12,000 heat pump cost is treated as the price before the grant, which the source doesn't say.
 - Energy prices are Ofgem's price cap for October to December 2026, and are assumed to stay the same for the life of each measure.
 - Solar bill savings use a fixed value per kWh generated. Changing the electricity price in the config does not change them.
 - Only one heating measure can be listed.

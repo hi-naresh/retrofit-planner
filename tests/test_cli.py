@@ -1,3 +1,5 @@
+import json
+import shutil
 from pathlib import Path
 
 import pytest
@@ -37,6 +39,26 @@ def test_says_when_nothing_fits(capsys):
 def test_what_if_changes_the_plan(capsys):
     run("--budget", "4000", "--change-cost", "Heat pump", "-62.5")
     assert "Heat pump" in capsys.readouterr().out
+
+
+def test_grant_is_taken_off_unless_turned_off(capsys, tmp_path):
+    """£10,000 less £4,000 is £6,000. A 10% dearer quote is £11,000, so £7,000."""
+    config = shutil.copytree(Path(__file__).parent / "config", tmp_path / "config")
+    home = json.loads((config / "home.json").read_text(encoding="utf-8"))
+    next(m for m in home["measures"] if m["type"] == "heating")["grant"] = 4000
+    (config / "home.json").write_text(json.dumps(home), encoding="utf-8")
+
+    def heat_pump(*args):
+        main(["--budget", "20000", "--config", str(config), *args])
+        output = capsys.readouterr().out
+        return cells(output, "Heat pump").split()[0], "Grant:" in output
+
+    assert heat_pump() == ("£6,000", True)
+    assert heat_pump("--change-cost", "Heat pump", "10") == ("£7,000", True)
+    assert heat_pump("--no-grant") == ("£10,000", False)
+
+    main(["--budget", "20000", "--config", str(config), "--explain"])
+    assert "Cost per tonne is what you pay, after the grant." in capsys.readouterr().out
 
 
 def test_rows_and_overlap_add_up_to_the_total(capsys):

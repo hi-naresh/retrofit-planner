@@ -94,7 +94,12 @@
       "cost": {
         "value": 12000,
         "source": "https://energysavingtrust.org.uk/renewable-energy/heat/air-source-heat-pumps",
-        "note": "We take this as the price before any grant. The page doesn't say"
+        "note": "We take this as the price before the grant. The page doesn't say, but the scheme's own average is higher, at £13,441 before the grant (Ofgem's 2025 to 2026 annual report)"
+      },
+      "grant": {
+        "value": 7500,
+        "source": "https://www.gov.uk/apply-boiler-upgrade-scheme/what-you-can-get",
+        "note": "Boiler Upgrade Scheme, England and Wales. --no-grant leaves it out"
       },
       "lifetime": {
         "value": 15,

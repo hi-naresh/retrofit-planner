@@ -3,7 +3,7 @@
 import pytest
 
 from retrofit.models import Measure
-from retrofit.planner import best_plan, change_cost, greedy_plan
+from retrofit.planner import best_plan, change_cost, greedy_plan, use_grants
 
 
 def measure(name, cost, co2_saved):
@@ -90,3 +90,13 @@ def test_change_cost_leaves_the_original_alone():
 def test_change_cost_rejects_an_unknown_name():
     with pytest.raises(ValueError, match="no measure called 'D'"):
         change_cost(EXAMPLE_MEASURES, "D", 20)
+
+
+@pytest.mark.parametrize(
+    "cost, wanted, expected",
+    [(12000, True, (4500, 7500)), (12000, False, (12000, 0)), (5000, True, (0, 5000))],
+    ids=["taken off", "not wanted", "never more than the cost"],
+)
+def test_use_grants(cost, wanted, expected):
+    [result] = use_grants([Measure("Heat pump", cost, 1396, 17, 15, "heating", 7500)], wanted)
+    assert (result.cost, result.grant) == expected

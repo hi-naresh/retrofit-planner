@@ -13,6 +13,7 @@ class Measure:
     bill_saved: float  # £ a year (negative if bills go up)
     lifetime: float    # years
     type: str = "other"  # insulation, heating or other
+    grant: float = 0     # £ towards the cost
 
 
 @dataclass(frozen=True)

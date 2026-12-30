@@ -45,7 +45,7 @@ The `type` says how a measure behaves next to others. `insulation` cuts the gas 
 ## Weak points
 
 - Energy Saving Trust publishes 180 kg for floor insulation. The sum above gives 126 kg. One method is used for every measure so that they can be compared.
-- It gives £12,000 as a typical heat pump cost, but doesn't say whether that is before a grant. We take it as before.
+- It gives £12,000 as a typical heat pump cost, but doesn't say whether that is before the grant. We take it as before. The scheme's own average is higher: £13,441 before the grant, in [Ofgem's 2025 to 2026 annual report](https://www.ofgem.gov.uk/sites/default/files/2026-07/BUS_Annual_Report_2025-26-20260730085029.pdf).
 - Lifetimes come from a table for an older government scheme.
 - The gas emissions figure was read on two sites that republish the government table, [EnergyCount](https://energycount.co.uk/reference/carbon-factors/) and [GreenCalculus](https://greencalculus.com/data/defra-emission-factors/), not in the spreadsheet itself.
 - The electricity price has no VAT, which is off bills only until 31 March 2027.
