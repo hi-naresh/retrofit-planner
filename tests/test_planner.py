@@ -1,4 +1,4 @@
-"""Uses the three measures from the README, where every answer can be checked by hand."""
+"""Uses the three measures from NOTES.md, where every answer can be checked by hand."""
 
 import pytest
 
@@ -13,7 +13,7 @@ def measure(name, cost, co2_saved):
 A = measure("A", 500, 200)
 B = measure("B", 1500, 450)
 C = measure("C", 2000, 500)
-README_MEASURES = [A, B, C]
+EXAMPLE_MEASURES = [A, B, C]
 GAS = 1000  # any number works: none of these measures touch the gas
 
 
@@ -34,7 +34,7 @@ def names(plan):
     ],
 )
 def test_best_plan(budget, expected, co2):
-    plan = best_plan(README_MEASURES, budget, GAS)
+    plan = best_plan(EXAMPLE_MEASURES, budget, GAS)
     assert names(plan) == expected
     assert plan.co2_saved == co2
 
@@ -49,13 +49,13 @@ def test_no_measures_gives_an_empty_plan():
 
 
 def test_greedy_matches_best_at_2000():
-    assert names(greedy_plan(README_MEASURES, 2000, GAS)) == {"A", "B"}
+    assert names(greedy_plan(EXAMPLE_MEASURES, 2000, GAS)) == {"A", "B"}
 
 
 def test_greedy_loses_at_2500():
     """Greedy takes A and B, leaving £500. That is too little for C."""
-    assert greedy_plan(README_MEASURES, 2500, GAS).co2_saved == 650
-    assert best_plan(README_MEASURES, 2500, GAS).co2_saved == 700
+    assert greedy_plan(EXAMPLE_MEASURES, 2500, GAS).co2_saved == 650
+    assert best_plan(EXAMPLE_MEASURES, 2500, GAS).co2_saved == 700
 
 
 def test_greedy_takes_free_measures():
@@ -63,11 +63,11 @@ def test_greedy_takes_free_measures():
 
 
 def test_change_cost_leaves_the_original_alone():
-    changed = change_cost(README_MEASURES, "C", 20)
+    changed = change_cost(EXAMPLE_MEASURES, "C", 20)
     assert changed[2].cost == pytest.approx(2400)
     assert C.cost == 2000
 
 
 def test_change_cost_rejects_an_unknown_name():
     with pytest.raises(ValueError, match="no measure called 'D'"):
-        change_cost(README_MEASURES, "D", 20)
+        change_cost(EXAMPLE_MEASURES, "D", 20)

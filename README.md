@@ -1,94 +1,108 @@
-# Retrofit budget planner: the plan explained
+# Retrofit budget planner
 
-The planner is a small Python tool that answers one question:
+A command-line tool that picks the home energy improvements that cut the most CO2 for a given budget. It handles insulation, draught-proofing, a heat pump and solar panels, and reports the cost, bill savings and payback of each.
 
-> “I have a fixed budget to make my home greener. Which combination of improvements cuts the most CO2?”
+The included data describes a typical gas-heated, three-bedroom semi in Great Britain. To plan for another home, edit the config files.
 
-Retrofit means improving an existing home, for example with loft insulation or a heat pump. Each improvement is called a measure.
+## Installation
 
-1. **Input:** Two config files describing one home and its possible measures, and a budget the user types in.
-2. **Work:** The tool compares combinations of measures and finds the best one that fits the budget.
-3. **Output:** The chosen measures, with the cost, CO2 and bill savings of each and in total, and the bills each saves over its life, in pounds.
-
-## Example
-
-With three measures and a £2,000 budget, the best choice is A and B together, saving 650 kg of CO2 a year. All numbers here are invented to keep the arithmetic easy.
-
-| Measure | Cost | CO2 saved a year | CO2 saved per £ |
-|---|---:|---:|---:|
-| A | £500 | 200 kg | 0.40 kg |
-| B | £1,500 | 450 kg | 0.30 kg |
-| C | £2,000 | 500 kg | 0.25 kg |
-
-Each measure is either in or out, so there are 2 × 2 × 2 = 8 combinations:
-
-| Combination | Total cost | Within £2,000? | CO2 saved a year |
-|---|---:|:---:|---:|
-| Nothing | £0 | Yes | 0 kg |
-| A | £500 | Yes | 200 kg |
-| B | £1,500 | Yes | 450 kg |
-| C | £2,000 | Yes | 500 kg |
-| A + B | £2,000 | Yes | 650 kg |
-| A + C | £2,500 | No | 700 kg |
-| B + C | £3,500 | No | 950 kg |
-| A + B + C | £4,000 | No | 1,150 kg |
-
-
-## Run it
-
-Needs Python 3.10 or later, with nothing else to install.
+Requires Python 3.10 or later. There are no other dependencies.
 
 ```
-python -m retrofit --budget 8000
-python -m retrofit --budget 8000 --explain
-python -m retrofit --budget 8000 --cautious
-python -m retrofit --budget 8000 --change-cost "Air source heat pump" 20
-python -m retrofit --budget 8000 --sort co2
+git clone https://github.com/hi-naresh/retrofit-planner.git
+cd retrofit-planner
 ```
 
-`--cautious` keeps the same plan and shows what it would save if our numbers are too hopeful. It is a what-if, not a forecast. With `--explain`, it also says if another plan would then save more CO2.
+## Usage
 
-`--explain` adds the bills saved as a share of cost, the cost per tonne of CO2, fuller notes and a comparison with buying the most CO2 per £ first.
+```
+$ python -m retrofit --budget 8000
+Best plan for £8,000
 
-`--sort` changes the order of the measures, never the plan: `payback` (fastest first, the default), `bills` or `co2` (biggest saving first).
+                                 CO2 reduced  Bills cut                  Pays    Bills saved
+Measure                    Cost     per year   per year     Lasts     back in  over its life
+--------------------------------------------------------------------------------------------
+Loft insulation            £750       435 kg       £190  42 years   3.9 years         £7,980
+Draught-proofing           £250       126 kg        £55  10 years   4.5 years           £550
+Cavity wall insulation   £2,200       457 kg       £200  42 years  11.0 years         £8,400
+Floor insulation         £2,300       126 kg        £55  42 years  41.8 years         £2,310
+--------------------------------------------------------------------------------------------
+Total                    £5,500     1,144 kg       £500            11.1 years        £19,240
 
-## Change an assumption
+£2,500 of your budget is left.
+Bills saved over its life: energy bills you avoid until it wears out, at today's
+prices, before taking off the cost. It is money you don't spend, not money paid to you.
 
-The numbers the planner starts from are in two files:
+For more, add --explain
+```
 
-| File | What it holds |
+| Option | Description |
 | --- | --- |
-| `config/assumptions.json` | True for any home: prices, emissions, efficiencies |
-| `config/home.json` | This home: gas used, and each measure's cost (£), lifetime (years) and size |
+| `--budget BUDGET` | Budget in pounds. Required. |
+| `--explain` | Add cost per tonne of CO2, bills saved as a share of cost, and fuller notes. |
+| `--cautious` | Show what the same plan saves if the measures perform worse than expected. |
+| `--change-cost NAME PERCENT` | Change the cost of one measure by a percentage. |
+| `--sort {payback,bills,co2}` | Order the measures by fastest payback (default), bills cut or CO2 reduced. The plan stays the same. |
+| `--config FOLDER` | Read the config files from another folder. |
 
-Each number has a link to its source. A note says where to look on the page, or that we worked the number out or chose it. The uncertain ones also have a cautious value:
+For example, to see the plan if heat pumps were 20% cheaper:
 
 ```
-"solar_load_factor": {
-  "value": 0.101,
-  "cautious": 0.09,
-  "source": "https://...",
-  "note": "Median for 2025/26: 10.1%",
-  "cautious_source": "https://...",
-  "cautious_note": "The weighted mean in the same report: 9.0%"
+python -m retrofit --budget 20000 --change-cost "Air source heat pump" -20
+```
+
+## Configuration
+
+| File | Contents |
+| --- | --- |
+| `config/home.json` | The home's gas use, and the cost, lifetime and size of each measure |
+| `config/assumptions.json` | Energy prices, emissions factors and efficiencies |
+
+Each value is stored with a link to its source. Some also have a lower value, used by `--cautious`:
+
+```json
+"heat_pump_efficiency": {
+  "value": 2.8,
+  "cautious": 2.4,
+  "source": "https://..."
 }
 ```
 
-Change a number, save, and run the planner again. It works out the savings from these files every time. To compare two versions, copy the folder and point to it:
+Savings are calculated from these files on every run. Values outside a plausible range, such as a boiler efficiency of 83 instead of 0.83, are rejected with an error.
+
+To plan for another home, copy `config/`, edit the copy and pass it with `--config`.
+
+## How it works
+
+The planner checks every combination of measures that fits the budget and keeps the one that saves the most CO2 a year. If two save the same, it keeps the cheaper one. Six measures give 64 combinations, so this is instant, but the number doubles with each measure added.
+
+Insulation and heat pumps both save gas, so their savings can't simply be added together. The planner reduces the heat pump's saving by the share of gas that insulation has already cut, and shows the difference as an "Overlap" row.
+
+[NOTES.md](NOTES.md) records the design decisions. [SOURCES.md](SOURCES.md) lists the calculations by hand and the weak points in the data.
+
+## Limitations
+
+- Overlap is modelled between insulation and a heat pump, but not between two insulation measures, whose savings are added together. Plans with several may overstate the saving.
+- The £12,000 heat pump cost is treated as the price before any grant, and no grant is taken off. The source doesn't say whether it already includes one.
+- Energy prices are Ofgem's price cap for October to December 2026, and are assumed to stay the same for the life of each measure.
+- Solar bill savings use a fixed value per kWh generated. Changing the electricity price in the config does not change them.
+- Only one heating measure can be listed.
+
+The results are estimates for comparing options, not a survey of a particular home.
+
+## Development
 
 ```
-python -m retrofit --budget 8000 --config my-copy
+pip install pytest
+python -m pytest
 ```
 
-The planner stops with a message if a number can't be right, such as an efficiency of 83 instead of 0.83.
-
-## Tests
-
-To run the tests: `pip install pytest`, then `python -m pytest`.
-
-## Limits
-
-- **Only the biggest overlap is modelled.** Insulation leaves less gas for a heat pump to replace, so the planner takes that off. Insulation measures are still added to each other.
-- **What solar saves on bills is a fixed value for each kWh made.** It doesn't follow the electricity price, because it depends on how much power the home uses itself.
-- The figures describe a typical home, and some are estimates. See [SOURCES.md](SOURCES.md).
-- Decisions and findings are in [NOTES.md](NOTES.md).
+| Module | Purpose |
+| --- | --- |
+| `cli.py` | Command-line options |
+| `config.py` | Loads and checks the config files |
+| `savings.py` | CO2 and bill savings for each type of measure |
+| `models.py` | `Measure` and `Plan`, including the overlap calculation |
+| `planner.py` | Finds the best plan |
+| `metrics.py` | Payback, lifetime savings and cost per tonne |
+| `report.py` | Formats the output |

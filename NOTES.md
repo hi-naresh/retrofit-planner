@@ -20,7 +20,15 @@
 
 ## Findings
 
-**Greedy can lose.** With the README measures and £2,500, greedy takes A and B (650 kg) and has £500 left. A and C saves 700 kg.
+**Greedy can lose.** Take three invented measures, also used in the tests:
+
+| Measure | Cost | CO2 saved a year | CO2 saved per £ |
+| --- | ---: | ---: | ---: |
+| A | £500 | 200 kg | 0.40 kg |
+| B | £1,500 | 450 kg | 0.30 kg |
+| C | £2,000 | 500 kg | 0.25 kg |
+
+With £2,500, greedy takes A and B (650 kg) and has £500 left. A and C saves 700 kg.
 
 **Adding savings gave an impossible answer.** At £15,000 the first version picked loft, cavity walls and a heat pump, saving 2,288 kg a year. Burning all 10,000 kWh of gas only emits 1,823 kg.
 
