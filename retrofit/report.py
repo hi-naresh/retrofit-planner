@@ -59,7 +59,8 @@ def report(plan, budget, explain=False, normal=None, sort="payback"):
         for m in sorted(plan.measures, key=SORTS[sort])
     ]
     heating = next((m for m in plan.measures if m.type == "heating"), None)
-    has_overlap = heating is not None and plan.gas_left < 1
+    insulation = [m for m in plan.measures if m.type == "insulation"]
+    has_overlap = len(insulation) > 1 or (heating is not None and plan.gas_left < 1)
     if has_overlap:
         # From the printed figures, so that the rows always add up to the total.
         co2 = round(plan.co2_saved) - sum(round(m.co2_saved) for m in plan.measures)
@@ -82,10 +83,10 @@ def report(plan, budget, explain=False, normal=None, sort="payback"):
         notes = [f"{pounds(budget - plan.cost)} of your budget is left."]
 
     if explain:
-        notes += full_notes(plan, heating if has_overlap else None)
+        notes += full_notes(plan, has_overlap, heating)
     else:
         if has_overlap:
-            notes.append("Overlap: insulation leaves less gas for the heat pump to replace.")
+            notes.append("Overlap: insulation leaves less gas for the other measures to save.")
     for m in plan.measures:
         if m.grant:
             notes += grant_notes(m)
@@ -153,17 +154,18 @@ def total_row(name, plan):
     ]
 
 
-def full_notes(plan, overlapping):
-    """The notes for --explain. overlapping is the heating measure that insulation affects."""
+def full_notes(plan, has_overlap, heating):
+    """The notes for --explain. heating is the plan's heating measure, or None."""
     notes = []
-    if overlapping:
+    if has_overlap:
         notes += [
             "Each row shows the measure on its own. Overlap: insulation leaves less gas",
-            "for the heat pump to replace, so their savings can't simply be added.",
+            "for the other measures to save, so their savings can't simply be added.",
         ]
-        alone = cost_per_tonne(overlapping)
+    if has_overlap and heating:
+        alone = cost_per_tonne(heating)
         in_plan = cost_per_tonne(
-            replace(overlapping, co2_saved=overlapping.co2_saved * plan.gas_left)
+            replace(heating, co2_saved=heating.co2_saved * plan.gas_left)
         )
         if in_plan is not None:
             notes.append(
