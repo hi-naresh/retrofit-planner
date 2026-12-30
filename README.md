@@ -1,6 +1,6 @@
 # Retrofit budget planner
 
-A command-line tool that picks the home energy improvements that cut the most CO2 for a given budget. It handles insulation, draught-proofing, a heat pump and solar panels, and reports the cost, bill savings and payback of each.
+A command-line tool that picks the home energy improvements that cut the most CO2, or cut bills the most, for a given budget. It handles insulation, draught-proofing, a heat pump and solar panels, and reports the cost, bill savings and payback of each.
 
 The included data describes a typical gas-heated, three-bedroom semi in Great Britain. To plan for another home, edit the config files.
 
@@ -31,6 +31,8 @@ Overlap                              -818 kg       -£79                        
 Total                    £7,700     1,596 kg       £383            21.2 years        £14,830
 
 £300 of your budget is left.
+The plan that cuts your bills the most costs £5,500. It cuts bills by £20 more a year,
+but saves 674 kg less CO2. To see it, add --goal bills
 Overlap: insulation leaves less gas for the other measures to save.
 Grant: the heat pump is £12,000, less £7,500 from the Boiler Upgrade Scheme.
 You are likely to qualify if you own the home, it is in England or Wales, and the
@@ -47,6 +49,7 @@ For more, add --explain
 | Option | Description |
 | --- | --- |
 | `--budget BUDGET` | Budget in pounds. Required. |
+| `--goal {co2,bills}` | Choose the plan that cuts the most CO2 (default) or cuts bills the most. |
 | `--explain` | Add cost per tonne of CO2, bills saved as a share of cost, and fuller notes. |
 | `--cautious` | Show what the same plan saves if the measures perform worse than expected. |
 | `--change-cost NAME PERCENT` | Change the cost of one measure by a percentage. |
@@ -84,7 +87,7 @@ To plan for another home, copy `config/`, edit the copy and pass it with `--conf
 
 ## How it works
 
-The planner checks every combination of measures that fits the budget and keeps the one that saves the most CO2 a year. If two save the same, it keeps the cheaper one. Six measures give 64 combinations, so this is instant, but the number doubles with each measure added.
+The planner checks every combination of measures that fits the budget and keeps the one that saves the most CO2 a year, or with `--goal bills`, the one that cuts bills the most in a year. If two save the same, it keeps the cheaper one. Six measures give 64 combinations, so this is instant, but the number doubles with each measure added.
 
 Insulation and heat pumps all save gas, so their savings can't simply be added together. Each insulation measure saves its percentage of the gas the others leave, and a heat pump replaces only what is left after that. The difference from simply adding is shown as an "Overlap" row.
 
