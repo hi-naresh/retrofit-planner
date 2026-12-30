@@ -28,7 +28,8 @@ class Plan:
 
     @property
     def cost(self) -> float:
-        return sum(m.cost for m in self.measures)
+        """To the penny, because 750 * 1.1 comes out as 825.0000000000001."""
+        return round(sum(m.cost for m in self.measures), 2)
 
     @property
     def gas_left(self) -> float:
