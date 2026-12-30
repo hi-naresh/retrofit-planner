@@ -221,16 +221,22 @@ def compare_goals(plan, other, budget, goal):
         return "This plan also cuts your bills the most."
 
     # From the printed figures, so that the differences match the two totals.
-    co2 = kg(abs(round(other.co2_saved) - round(plan.co2_saved)))
-    bills = pounds(abs(round(other.bill_saved) - round(plan.bill_saved)))
+    co2 = abs(round(other.co2_saved) - round(plan.co2_saved))
+    bills = abs(round(other.bill_saved) - round(plan.bill_saved))
     if goal == "bills":
+        more_co2 = f"{kg(co2)} more" if co2 else "the same"
+        less_bills = f"but cuts bills by {pounds(bills)} less"
+        if not bills:
+            less_bills = "and cuts bills by the same"
         return (
-            f"The plan that cuts the most CO2 costs {pounds(other.cost)}. It saves {co2} "
-            f"more CO2 a year,\nbut cuts bills by {bills} less. To see it, add --goal co2"
+            f"The plan that cuts the most CO2 costs {pounds(other.cost)}. It saves {more_co2} "
+            f"CO2 a year,\n{less_bills}. To see it, add --goal co2"
         )
+    more_bills = f"{pounds(bills)} more a year" if bills else "the same"
+    less_co2 = f"but saves {kg(co2)} less CO2" if co2 else "and saves the same CO2"
     return (
         f"The plan that cuts your bills the most costs {pounds(other.cost)}. It cuts bills "
-        f"by {bills} more a year,\nbut saves {co2} less CO2. To see it, add --goal bills"
+        f"by {more_bills},\n{less_co2}. To see it, add --goal bills"
     )
 
 
