@@ -136,20 +136,58 @@ def test_co2_is_the_default_goal(tmp_path, capsys):
 
 
 def test_differences_are_between_the_printed_totals(tmp_path, capsys):
-    """The differences match the totals a reader can see.
+    """The differences match the totals a reader can see, even when both were rounded.
 
-    Only one measure fits in £1,500.
-    Loft £1,000: 1,003 kWh of gas, 200.6 kg (prints 201), £100.30 (prints £100).
-    Solar £1,200: 1.3 x 876 = 1,138.8 kWh, 159.432 kg (prints 159), £227.76 (prints £228).
+    Electricity is £0.33 for the heat pump, and 0.15 + 0.015 = 0.165 kg per kWh.
+    Loft 7%: 140 kg, £70. Walls 9%: 180 kg, £90. Solar 5 kW: 4,380 kWh, 657 kg, £876.
+    Heat pump: 2,000 kWh of electricity, 2,000 - 330 = 1,670 kg, £1,000 - £660 = £340.
 
-    Printed: 201 - 159 = 42 kg, and £228 - £100 = £128.
-    Without rounding first it would be 41.168 kg and £127.46, so 41 kg and £127.
+    Loft, walls and solar, £6,000, cut bills the most. 0.93 x 0.91 = 84.63% of the gas is left.
+      307.4 + 657 = 964.4 kg (prints 964), £153.70 + £876 = £1,029.70 (prints £1,030)
+    Walls and heat pump, £6,000, save the most CO2. 91% of the gas is left.
+      180 + 1,670 x 0.91 = 1,699.7 kg (prints 1,700), £90 + £340 x 0.91 = £399.40 (prints £399)
+
+    Printed: 1,700 - 964 = 736 kg, and £1,030 - £399 = £631.
+    Without rounding first it would be 735.3 kg and £630.30, so 735 kg and £630.
     """
-    write_home(tmp_path, [insulation("Loft insulation", 1000, 10.03), solar(1200, 1.3)])
-    report = run(tmp_path, capsys, 1500, "--goal", "bills")
+    write_home(tmp_path, [insulation("Loft insulation", 1000, 7),
+                          insulation("Wall insulation", 1000, 9),
+                          solar(4000, 5), heat_pump(5000)],
+               electricity_price=0.33, electricity_co2=0.15, grid_loss_co2=0.015)
+    report = run(tmp_path, capsys, 6000, "--goal", "bills")
 
-    assert total_row(report).startswith("Total £1,200 159 kg £228 ")
-    assert "It saves 42 kg more CO2 a year, but cuts bills by £128 less." in one_line(report)
+    assert total_row(report).startswith("Total £6,000 964 kg £1,030 ")
+    assert "It saves 736 kg more CO2 a year, but cuts bills by £631 less." in one_line(report)
+
+
+def test_report_when_the_other_plan_cuts_bills_by_the_same(tmp_path, capsys):
+    """Loft and solar both cut bills by £137. Loft saves 219 - 153 = 66 kg more.
+
+    Loft £2,000: 12.5% of 8,760 = 1,095 kWh, £136.875, 219 kg.
+    Solar £1,500: 8,760 x 0.125 = 1,095 kWh, £136.875, 153.3 kg. Only one fits in £3,000.
+    """
+    write_home(tmp_path, [insulation("Loft insulation", 2000, 12.5), solar(1500, 1)],
+               gas_kwh=8760, gas_price=0.125, solar_value=0.125, solar_load_factor=0.125)
+    bills = one_line(run(tmp_path, capsys, 3000, "--goal", "bills"))
+    co2 = one_line(run(tmp_path, capsys, 3000, "--goal", "co2"))
+
+    assert "It saves 66 kg more CO2 a year, and cuts bills by the same." in bills
+    assert "It cuts bills by the same, but saves 66 kg less CO2." in co2
+
+
+def test_report_when_the_other_plan_saves_the_same_co2(tmp_path, capsys):
+    """Loft and solar both save 1,095 kWh x 0.2 = 219 kg.
+
+    Loft £1,500: 1,095 x £0.125 = £136.875, prints £137.
+    Solar £2,000: 1,095 x £0.20 = £219, which is £82 more.
+    """
+    write_home(tmp_path, [insulation("Loft insulation", 1500, 12.5), solar(2000, 1)],
+               gas_kwh=8760, gas_price=0.125, solar_load_factor=0.125, electricity_co2=0.2)
+    bills = one_line(run(tmp_path, capsys, 3000, "--goal", "bills"))
+    co2 = one_line(run(tmp_path, capsys, 3000, "--goal", "co2"))
+
+    assert "It saves the same CO2 a year, but cuts bills by £82 less." in bills
+    assert "It cuts bills by £82 more a year, and saves the same CO2." in co2
 
 
 def test_both_goals_can_pick_the_same_plan(tmp_path, capsys):
