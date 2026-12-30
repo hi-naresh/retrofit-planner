@@ -48,7 +48,7 @@ The planner now allows for the overlap. By hand:
 
 **At £12,000 the most CO2 isn't the best deal.** The heat pump saves 1,396 kg and £17 a year. Loft, cavity walls, draught-proofing and solar save 1,376 kg and £629 a year, for £1,200 less. With CO2 as the goal, the planner picks the heat pump for the extra 20 kg. With `--goal bills` it picks the other plan.
 
-**The cautious numbers don't change the plan.** At every £50 step from £250 to £30,000, the best plan for CO2 is the same with the normal and cautious numbers, with or without the grant.
+**The cautious numbers don't change the plan.** At every £50 step from £250 to £30,000, the best plan for CO2 is the same with the normal and cautious numbers, with or without the grant. With `--goal bills` it changes at high budgets: from £17,600 with the grant, and from £25,100 without it, the cautious numbers leave out the heat pump, because it then adds to bills.
 
 **With cautious numbers the heat pump costs more to run.** At 2.4 units of heat for each unit of electricity, it adds £113 a year to bills instead of saving £17.
 
