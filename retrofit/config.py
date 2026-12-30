@@ -32,8 +32,12 @@ def load_config(folder=CONFIG, cautious=False):
     gas_kwh = number(home, "gas_kwh", 100, 1_000_000)
     if not home.get("measures"):
         raise ValueError("home.json has no measures")
+    if not isinstance(home["measures"], list):
+        raise ValueError("measures in home.json must be a list, in [ ]")
     measures = []
-    for row in home["measures"]:
+    for position, row in enumerate(home["measures"], start=1):
+        if not isinstance(row, dict):
+            raise ValueError(f"measure {position} in home.json must be an object, in {{ }}")
         try:
             measure = build(row, gas_kwh, assume)
             check_fits(measure, measures)
@@ -52,6 +56,8 @@ def build(row, gas_kwh, assume):
     """
     if not row.get("name"):
         raise ValueError("the measure has no name")
+    if not isinstance(row["name"], str):
+        raise ValueError("the measure's name must be text")
     kind = row.get("type")
     if kind not in KINDS:
         raise ValueError(f"type is not one of {', '.join(KINDS)}: {kind!r}")
@@ -108,6 +114,9 @@ def read_json(path, cautious=False):
         return found["cautious"] if cautious and "cautious" in found else found
 
     try:
-        return json.loads(path.read_text(encoding="utf-8"), object_hook=choose)
+        content = json.loads(path.read_text(encoding="utf-8"), object_hook=choose)
     except json.JSONDecodeError as error:
         raise ValueError(f"{path.name} is not valid JSON: {error}") from None
+    if not isinstance(content, dict):
+        raise ValueError(f"{path.name} must be an object, in {{ }}")
+    return content

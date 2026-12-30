@@ -138,6 +138,35 @@ def test_no_measures_is_a_clear_error(config):
         load_config(config)
 
 
+@pytest.mark.parametrize("name", ["assumptions.json", "home.json"])
+@pytest.mark.parametrize("content", ["[]", '"text"', "5", "null"])
+def test_a_file_that_is_not_an_object_is_a_clear_error(config, name, content):
+    (config / name).write_text(content, encoding="utf-8")
+    with pytest.raises(ValueError, match=f"{name} must be an object"):
+        load_config(config)
+
+
+@pytest.mark.parametrize("bad", [{"name": "Loft"}, "Loft", 5])
+def test_measures_that_are_not_a_list_are_a_clear_error(config, bad):
+    change(config / "home.json", lambda home: home.update(measures=bad))
+    with pytest.raises(ValueError, match="measures in home.json must be a list"):
+        load_config(config)
+
+
+@pytest.mark.parametrize("bad", ["Loft", 5, None, ["Loft"]])
+def test_a_measure_that_is_not_an_object_is_a_clear_error(config, bad):
+    change(config / "home.json", lambda home: home["measures"].append(bad))
+    with pytest.raises(ValueError, match="measure 4 in home.json must be an object"):
+        load_config(config)
+
+
+@pytest.mark.parametrize("bad", [5, ["Loft"], {"value": "Loft"}])
+def test_a_name_that_is_not_text_is_a_clear_error(config, bad):
+    change(config / "home.json", lambda home: home["measures"][0].update(name=bad))
+    with pytest.raises(ValueError, match="the measure's name must be text"):
+        load_config(config)
+
+
 def test_broken_json_is_a_clear_error(config):
     (config / "home.json").write_text("{", encoding="utf-8")
     with pytest.raises(ValueError, match="home.json is not valid JSON"):
