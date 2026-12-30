@@ -29,13 +29,12 @@ def greedy_plan(measures, budget, home_gas_co2):
     It ranks each measure on its own, so it ignores overlap when choosing.
     This is fast, but it can miss the best plan.
     """
-    chosen = []
-    remaining = budget
+    plan = Plan((), home_gas_co2)
     for measure in sorted(measures, key=co2_per_pound, reverse=True):
-        if measure.cost <= remaining:
-            chosen.append(measure)
-            remaining -= measure.cost
-    return Plan(tuple(chosen), home_gas_co2)
+        bigger = Plan((*plan.measures, measure), home_gas_co2)
+        if bigger.cost <= budget:
+            plan = bigger
+    return plan
 
 
 def co2_per_pound(measure):
