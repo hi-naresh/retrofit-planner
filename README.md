@@ -102,7 +102,11 @@ The results are estimates for comparing options, not a survey of a particular ho
 
 ## Development
 
+Run the tests in a virtual environment, so that other pytest plugins on your machine don't interfere:
+
 ```
+python3 -m venv .venv
+source .venv/bin/activate   # Windows: .venv\Scripts\activate
 pip install pytest
 python -m pytest
 ```
