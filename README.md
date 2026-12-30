@@ -45,7 +45,7 @@ python -m retrofit --budget 8000 --cautious
 python -m retrofit --budget 8000 --change-cost "Air source heat pump" 20
 ```
 
-`--cautious` works the plan out again with lower savings, to see if the advice still holds. It is a what-if, not a forecast.
+`--cautious` keeps the same plan and shows what it would save if our numbers are too hopeful. It is a what-if, not a forecast. With `--explain`, it also says if another plan would then save more CO2.
 
 `--explain` adds the cost per tonne of CO2, fuller notes and a comparison with buying the most CO2 per £ first.
 

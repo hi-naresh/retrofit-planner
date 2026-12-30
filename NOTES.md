@@ -11,7 +11,8 @@
 | Scale the heat pump by the gas left | Simple, and it can be checked by hand | A model of the whole home, such as HEM |
 | Allow one heating measure | Two can't both replace the same gas | Data with a choice of heating systems |
 | Keep assumptions in `config/` and rules in the code | An assumption can be changed in one place, and every saving that depends on it follows | Nothing |
-| Keep a cautious value beside the normal one | One place for each number, and `--cautious` shows whether the advice still holds | A published range for every measure |
+| Keep a cautious value beside the normal one | One place for each number, and `--cautious` shows whether the plan is still worth doing | A published range for every measure |
+| Keep the same plan with `--cautious` | It checks the plan we recommend. Picking a new one compared two sets of numbers at once, and at £12,000 it chose a plan that raises bills | Better evidence that the lower savings are the likely ones |
 | Give insulation as a percentage of the gas | It still works when the home's gas use changes | A model of the whole home, such as HEM |
 | Plan for one home | The question is how to choose measures. The home is only input | A need to compare many homes |
 | Test with round numbers, not the real config | Changing an assumption shouldn't break a test | Nothing |
@@ -31,7 +32,7 @@ The planner now allows for the overlap. By hand:
 
 All the insulation, draught-proofing and solar saves 1,665 kg for £13,100, so the best plan changed.
 
-**Uncertain data matters at some budgets.** At £2,000, £5,000, £8,000 and £20,000, the normal and cautious numbers give the same plan. From about £8,600 to £10,500, and from £12,000 to £19,550, they don't. At £12,000 and £15,000 the normal numbers choose solar and the cautious ones choose the heat pump. So at those budgets the choice between them is not settled by this data.
+**Uncertain data matters at some budgets.** At £2,000, £5,000, £8,000 and £20,000, the best plan is the same with the normal and cautious numbers. From about £8,600 to £10,500, and from £12,000 to £19,550, it isn't. At £12,000 and £15,000 the normal numbers choose solar and the cautious ones choose the heat pump. So at those budgets the choice between them is not settled by this data.
 
 **With cautious numbers the heat pump costs more to run.** At 2.4 units of heat for each unit of electricity, it adds £113 a year to bills instead of saving £17.
 

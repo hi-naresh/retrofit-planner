@@ -86,9 +86,36 @@ def test_missing_folder_is_a_clear_error(capsys):
     assert "nope" in capsys.readouterr().err
 
 
-def test_cautious_numbers(capsys):
-    """Loft: 15% of 10,000 kWh, not 20%, so 300 kg and £120."""
-    run("--budget", "600", "--cautious")
+def test_cautious_keeps_the_plan_and_lowers_the_savings(capsys):
+    """Loft: 300 kg and £120. Heat pump: 1,600 kg and -£200, with 85% of the gas left.
+
+    300 + 1,360 = 1,660 kg and 120 - 170 = -£50, against 1,840 kg and £400.
+    """
+    run("--budget", "10500", "--cautious")
     output = capsys.readouterr().out
-    assert output.startswith("Using the cautious numbers\n")
     assert cells(output, "Loft").startswith("£500 300 kg £120")
+    assert cells(output, "Heat pump").startswith("£10,000 1,600 kg -£200")
+    assert cells(output, "Total, lower savings").startswith("£10,500 1,660 kg -£50")
+    assert cells(output, "Total, normal").startswith("£10,500 1,840 kg £400")
+    assert "it saves 180 kg less CO2 and £450 less on bills each year." in output
+    assert "a minus under Bills cut adds to your bills" in output
+
+
+def test_cautious_keeps_the_plan_when_another_would_save_more(capsys):
+    """Loft beats solar by 400 kg to 394. On the cautious numbers it is 300 to 394."""
+    run("--budget", "5000", "--cautious", "--explain")
+    output = capsys.readouterr().out
+    assert "\nLoft " in output
+    assert "another plan would save 94 kg more CO2 a year:\nSolar." in output
+    assert "It would cost £5,000 and cut bills by £219 a year." in output
+
+
+def test_cautious_says_when_the_plan_is_still_the_best(capsys):
+    run("--budget", "600", "--cautious", "--explain")
+    assert "it is still the best plan for CO2" in capsys.readouterr().out
+
+
+def test_cautious_uses_a_changed_cost(capsys):
+    run("--budget", "600", "--cautious", "--change-cost", "Loft", "10")
+    output = capsys.readouterr().out
+    assert cells(output, "Total, lower savings").startswith("£550 300 kg")
