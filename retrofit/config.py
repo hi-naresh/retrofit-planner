@@ -1,12 +1,13 @@
-"""Read the assumptions in config/ and work out what each measure saves."""
+"""Read the numbers in config/, check them and turn them into measures."""
 
 import json
 from pathlib import Path
 
 from retrofit.models import Measure
+from retrofit.savings import heat_pump, insulation, solar
 
 CONFIG = Path(__file__).parent.parent / "config"
-HOURS_A_YEAR = 8760
+KINDS = ("insulation", "heating", "solar")
 
 # A number outside its limits is almost certainly a typo, such as 83 for 0.83.
 LIMITS = {
@@ -52,9 +53,15 @@ def build(row, gas_kwh, assume):
     if not row.get("name"):
         raise ValueError("the measure has no name")
     kind = row.get("type")
-    if kind not in RULES:
-        raise ValueError(f"type is not one of {', '.join(RULES)}: {kind!r}")
-    co2_saved, bill_saved = RULES[kind](row, gas_kwh, assume)
+    if kind not in KINDS:
+        raise ValueError(f"type is not one of {', '.join(KINDS)}: {kind!r}")
+    if kind == "insulation":
+        saved_percent = number(row, "gas_saved_percent", 0, 100)
+        co2_saved, bill_saved = insulation(gas_kwh, saved_percent, assume)
+    elif kind == "heating":
+        co2_saved, bill_saved = heat_pump(gas_kwh, assume)
+    else:
+        co2_saved, bill_saved = solar(number(row, "solar_kw", 0, 100), assume)
     return Measure(
         name=row["name"],
         cost=number(row, "cost", 0, 1_000_000),
@@ -63,32 +70,6 @@ def build(row, gas_kwh, assume):
         lifetime=number(row, "lifetime", 1, 100),
         type="other" if kind == "solar" else kind,
     )
-
-
-def insulation(row, gas_kwh, assume):
-    """Example: 10% of 10,000 kWh is 1,000 kWh of gas not burned."""
-    saved = gas_kwh * number(row, "gas_saved_percent", 0, 100) / 100
-    return saved * assume["gas_co2"], saved * assume["gas_price"]
-
-
-def heat_pump(row, gas_kwh, assume):
-    """All the gas is avoided, but electricity is used instead."""
-    heat = gas_kwh * assume["boiler_efficiency"]
-    electricity = heat / assume["heat_pump_efficiency"]
-    electricity_co2 = assume["electricity_co2"] + assume["grid_loss_co2"]
-    return (
-        gas_kwh * assume["gas_co2"] - electricity * electricity_co2,
-        gas_kwh * assume["gas_price"] - electricity * assume["electricity_price"],
-    )
-
-
-def solar(row, gas_kwh, assume):
-    """Panels rarely run at full power: the load factor is their average share of it."""
-    made = number(row, "solar_kw", 0, 100) * HOURS_A_YEAR * assume["solar_load_factor"]
-    return made * assume["electricity_co2"], made * assume["solar_value"]
-
-
-RULES = {"insulation": insulation, "heating": heat_pump, "solar": solar}
 
 
 def check_fits(measure, others):
