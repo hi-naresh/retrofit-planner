@@ -23,8 +23,26 @@ COLUMNS = [
 ]
 
 
-def report(plan, budget, explain=False, normal=None):
-    """Describe a plan. With --cautious, normal is the same plan with its usual savings."""
+def payback_order(measure):
+    """Fastest payback first. Any that never pay back go last, by the share of cost they recover."""
+    years_taken = payback_years(measure)
+    if years_taken is not None:
+        return 0, years_taken
+    return 1, -lifetime_bills(measure) / max(measure.cost, 1)
+
+
+SORTS = {
+    "payback": payback_order,
+    "bills": lambda measure: -measure.bill_saved,
+    "co2": lambda measure: -measure.co2_saved,
+}
+
+
+def report(plan, budget, explain=False, normal=None, sort="payback"):
+    """Describe a plan. With --cautious, normal is the same plan with its usual savings.
+
+    sort only changes the order of the rows, never the plan.
+    """
     rows = [
         [
             m.name,
@@ -37,7 +55,7 @@ def report(plan, budget, explain=False, normal=None):
             share(lifetime_bills(m), m.cost),
             pounds(cost_per_tonne(m)),
         ]
-        for m in plan.measures
+        for m in sorted(plan.measures, key=SORTS[sort])
     ]
     heating = next((m for m in plan.measures if m.type == "heating"), None)
     has_overlap = heating is not None and plan.gas_left < 1

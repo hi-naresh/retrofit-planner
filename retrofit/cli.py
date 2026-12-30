@@ -7,7 +7,7 @@ from pathlib import Path
 
 from retrofit.config import CONFIG, load_config
 from retrofit.planner import best_plan, change_cost, greedy_plan, same_measures
-from retrofit.report import compare, compare_cautious, report
+from retrofit.report import SORTS, compare, compare_cautious, report
 
 
 def main(argv=None):
@@ -27,10 +27,10 @@ def main(argv=None):
 
     if lower:
         checked = same_measures(best, *lower)
-        print(report(checked, args.budget, args.explain, normal=best))
+        print(report(checked, args.budget, args.explain, normal=best, sort=args.sort))
         more = compare_cautious(checked, best_plan(lower[0], args.budget, lower[1]))
     else:
-        print(report(best, args.budget, args.explain))
+        print(report(best, args.budget, args.explain, sort=args.sort))
         more = compare(best, greedy_plan(measures, args.budget, home_gas_co2))
     print()
     print(more if args.explain else "For more, add --explain")
@@ -60,6 +60,9 @@ def parse_args(argv):
         nargs=2,
         metavar=("NAME", "PERCENT"),
         help='what-if: change one cost, such as "Air source heat pump" 20',
+    )
+    parser.add_argument(
+        "--sort", choices=SORTS, default="payback", help="which measures to list first"
     )
     parser.add_argument("--explain", action="store_true", help="show every column and fuller notes")
     return parser.parse_args(argv)
