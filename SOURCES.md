@@ -49,7 +49,7 @@ Each insulation measure saves its percentage of the gas the others leave. The su
 | Cavity walls (9.2%), loft (2.8%) | 12.0% | 11.7% | 11.8% |
 | Cavity walls, loft, new boiler (9.6%) | 21.6% | 20.2% | 19.7% |
 
-It isn't proof. The mean savings for walls and loft go the other way (7.7% + 2.0% = 9.7%, but 10.6% together), and the study's first results for 2010 did too. The savings are also much smaller than ours.
+It isn't proof. The report calls its boiler figures provisional, which affects the second row. The mean savings for walls and loft go the other way (7.7% + 2.0% = 9.7%, but 10.6% together), and the study's first results for 2010 did too. The savings are also much smaller than ours.
 
 ## Weak points
 
