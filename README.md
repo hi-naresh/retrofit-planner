@@ -116,3 +116,7 @@ python -m pytest
 | `planner.py` | Finds the best plan |
 | `metrics.py` | Payback, lifetime savings and cost per tonne |
 | `report.py` | Formats the output |
+
+## Licence
+
+[MIT](LICENSE)
