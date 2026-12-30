@@ -9,10 +9,10 @@ from pathlib import Path
 from retrofit.config import CONFIG, load_config
 from retrofit.metrics import (
     cost_per_tonne,
+    lifetime_bills,
     payback_years,
+    plan_lifetime_bills,
     plan_payback_years,
-    plan_share_earned_back,
-    share_earned_back,
 )
 from retrofit.planner import best_plan, change_cost, greedy_plan, same_measures
 
@@ -93,7 +93,8 @@ COLUMNS = [
     ("Bills cut", "per year", 11, True),
     ("", "Lasts", 10, True),
     ("Pays", "back in", 12, True),
-    ("Cost earned", "back", 13, True),
+    ("Bills saved", "over its life", 15, True),
+    ("As share", "of cost", 10, False),
     ("Cost per", "tonne", 11, False),
 ]
 
@@ -108,7 +109,8 @@ def report(plan, budget, explain=False, normal=None):
             pounds(m.bill_saved),
             f"{m.lifetime:g} years",
             years(payback_years(m)),
-            percent(share_earned_back(m)),
+            pounds(lifetime_bills(m)),
+            share(lifetime_bills(m), m.cost),
             pounds(cost_per_tonne(m)),
         ]
         for m in plan.measures
@@ -117,9 +119,11 @@ def report(plan, budget, explain=False, normal=None):
     has_overlap = heating is not None and plan.gas_left < 1
     if has_overlap:
         # From the printed figures, so that the rows always add up to the total.
-        co2_overlap = round(plan.co2_saved) - sum(round(m.co2_saved) for m in plan.measures)
-        bill_overlap = round(plan.bill_saved) - sum(round(m.bill_saved) for m in plan.measures)
-        rows.append(["Overlap", "", kg(co2_overlap), pounds(bill_overlap), "", "", "", ""])
+        co2 = round(plan.co2_saved) - sum(round(m.co2_saved) for m in plan.measures)
+        bills = round(plan.bill_saved) - sum(round(m.bill_saved) for m in plan.measures)
+        life = round(plan_lifetime_bills(plan))
+        life -= sum(round(lifetime_bills(m)) for m in plan.measures)
+        rows.append(["Overlap", "", kg(co2), pounds(bills), "", "", pounds(life), "", ""])
     if normal:
         title = f"Best plan for £{budget:,.0f}, checked with lower savings"
         totals = [total_row("Total, lower savings", plan), total_row("Total, normal", normal)]
@@ -139,7 +143,10 @@ def report(plan, budget, explain=False, normal=None):
     else:
         if has_overlap:
             notes.append("Overlap: insulation leaves less gas for the heat pump to replace.")
-        notes.append("Cost earned back: how much lower bills repay before it wears out.")
+    notes += [
+        "Bills saved over its life: energy bills you avoid until it wears out, at today's",
+        "prices. It is money you don't spend, not money paid to you.",
+    ]
     if None in [plan_payback_years(plan), *(payback_years(m) for m in plan.measures)]:
         notes.append("A dash means it wears out before it pays for itself.")
     if any(m.bill_saved < 0 for m in plan.measures):
@@ -156,7 +163,8 @@ def total_row(name, plan):
         pounds(plan.bill_saved),
         "",
         years(plan_payback_years(plan)),
-        percent(plan_share_earned_back(plan)),
+        pounds(plan_lifetime_bills(plan)),
+        share(plan_lifetime_bills(plan), plan.cost),
         "",
     ]
 
@@ -179,8 +187,8 @@ def full_notes(plan, overlapping):
                 f"tonne, not {pounds(alone)}."
             )
     notes += [
-        '"Cost earned back" is how much of the cost lower bills repay before the measure',
-        "wears out, at today's prices. Over 100% means it pays for itself.",
+        "As share of cost: bills saved over its life as a share of what it cost.",
+        "Over 100% means it pays for itself. It is not a yearly return.",
         "The total stops counting each measure when it wears out, and replaces nothing.",
     ]
     return notes
@@ -241,8 +249,8 @@ def years(number):
     return "-" if number is None else f"{number:.1f} years"
 
 
-def percent(share):
-    return "-" if share is None else f"{share:,.0%}"
+def share(saved, cost):
+    return "-" if cost == 0 else f"{saved / cost:,.0%}"
 
 
 if __name__ == "__main__":

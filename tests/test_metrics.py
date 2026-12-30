@@ -4,12 +4,12 @@ import pytest
 
 from retrofit.metrics import (
     cost_per_tonne,
+    lifetime_bills,
     lifetime_tonnes,
     payback_years,
+    plan_lifetime_bills,
     plan_payback_years,
-    plan_share_earned_back,
     saving_periods,
-    share_earned_back,
 )
 from retrofit.models import Measure, Plan
 
@@ -23,15 +23,9 @@ HEAT_PUMP = Measure("Heat pump", 12000, 1396, 17, 15, "heating")
 SOLAR = Measure("Solar", 7600, 521, 255, 25)
 
 
-@pytest.mark.parametrize(
-    "bill_saved, lifetime, expected",
-    [(100, 40, 8), (100, 5, 1), (100, 4, 0.8), (0, 40, 0), (-20, 40, -1.6)],
-    ids=["many times over", "just pays for itself", "wears out first", "no saving", "bills go up"],
-)
-def test_share_earned_back(bill_saved, lifetime, expected):
-    """£500 measure: £100 a year for 5 years earns back exactly its cost."""
-    measure = Measure("Z", 500, 200, bill_saved, lifetime)
-    assert share_earned_back(measure) == pytest.approx(expected)
+def test_lifetime_bills():
+    """Draughts: £55 a year for 10 years."""
+    assert lifetime_bills(DRAUGHTS) == 550
 
 
 @pytest.mark.parametrize(
@@ -42,10 +36,6 @@ def test_share_earned_back(bill_saved, lifetime, expected):
 def test_payback_years(bill_saved, lifetime, expected):
     """£500 at £100 a year takes 5 years."""
     assert payback_years(Measure("Z", 500, 200, bill_saved, lifetime)) == expected
-
-
-def test_no_share_earned_back_when_it_is_free():
-    assert share_earned_back(Measure("Z", 0, 200, 100, 40)) is None
 
 
 def test_lifetime_tonnes():
@@ -61,19 +51,19 @@ def test_no_cost_per_tonne_when_nothing_is_saved():
 
 
 @pytest.mark.parametrize(
-    "measures, payback, share",
+    "measures, payback, bills",
     [
-        ((LOFT, WALLS, FLOOR, DRAUGHTS), 11.1, 3.50),
-        ((DRAUGHTS, HEAT_PUMP, SOLAR), None, 0.36),
-        ((LOFT, WALLS, DRAUGHTS, HEAT_PUMP, SOLAR), 40.4, 1.03),
+        ((LOFT, WALLS, FLOOR, DRAUGHTS), 11.1, 19240),
+        ((DRAUGHTS, HEAT_PUMP, SOLAR), None, 7168),
+        ((LOFT, WALLS, DRAUGHTS, HEAT_PUMP, SOLAR), 40.4, 23423),
     ],
     ids=["£8,000", "£20,000", "£25,000"],
 )
-def test_payback_of_a_whole_plan(measures, payback, share):
+def test_payback_of_a_whole_plan(measures, payback, bills):
     """£8,000: £500 a year for 10 years, then £445 a year for the last £500, is 11.1 years."""
     plan = Plan(measures, home_gas_co2=1823)
     assert plan_payback_years(plan) == (payback and pytest.approx(payback, abs=0.05))
-    assert plan_share_earned_back(plan) == pytest.approx(share, abs=0.005)
+    assert plan_lifetime_bills(plan) == pytest.approx(bills, abs=1)
 
 
 def test_heat_pump_saves_more_once_the_insulation_wears_out():

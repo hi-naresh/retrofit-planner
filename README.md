@@ -8,7 +8,7 @@ Retrofit means improving an existing home, for example with loft insulation or a
 
 1. **Input:** Two config files describing one home and its possible measures, and a budget the user types in.
 2. **Work:** The tool compares combinations of measures and finds the best one that fits the budget.
-3. **Output:** The chosen measures, with the cost, CO2 and bill savings of each and in total, and how much of its cost each earns back.
+3. **Output:** The chosen measures, with the cost, CO2 and bill savings of each and in total, and the bills each saves over its life, in pounds.
 
 ## Example
 
@@ -47,7 +47,7 @@ python -m retrofit --budget 8000 --change-cost "Air source heat pump" 20
 
 `--cautious` keeps the same plan and shows what it would save if our numbers are too hopeful. It is a what-if, not a forecast. With `--explain`, it also says if another plan would then save more CO2.
 
-`--explain` adds the cost per tonne of CO2, fuller notes and a comparison with buying the most CO2 per £ first.
+`--explain` adds the bills saved as a share of cost, the cost per tonne of CO2, fuller notes and a comparison with buying the most CO2 per £ first.
 
 ## Change an assumption
 

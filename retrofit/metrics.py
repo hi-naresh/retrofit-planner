@@ -13,14 +13,9 @@ def payback_years(measure):
     return years if years <= measure.lifetime else None
 
 
-def share_earned_back(measure):
-    """Share of the cost that lower bills repay before the measure wears out.
-
-    1 means it just pays for itself. None if it costs nothing.
-    """
-    if measure.cost == 0:
-        return None
-    return measure.bill_saved * measure.lifetime / measure.cost
+def lifetime_bills(measure):
+    """£ of energy bills avoided before the measure wears out, at today's prices."""
+    return measure.bill_saved * measure.lifetime
 
 
 def lifetime_tonnes(measure):
@@ -38,11 +33,10 @@ def cost_per_tonne(measure):
 
 def plan_payback_years(plan):
     """Years until the whole plan has covered its cost, or None if it never does."""
-    periods = saving_periods(plan)
-    if sum(length * saving for length, saving in periods) < plan.cost:
+    if plan_lifetime_bills(plan) < plan.cost:
         return None
     years = earned = 0
-    for length, saving in periods:
+    for length, saving in saving_periods(plan):
         if saving > 0 and earned + length * saving >= plan.cost:
             return years + (plan.cost - earned) / saving
         years += length
@@ -50,11 +44,9 @@ def plan_payback_years(plan):
     return None
 
 
-def plan_share_earned_back(plan):
-    """Share of the plan's cost that lower bills repay before everything wears out."""
-    if plan.cost == 0:
-        return None
-    return sum(length * saving for length, saving in saving_periods(plan)) / plan.cost
+def plan_lifetime_bills(plan):
+    """£ of energy bills avoided before everything in the plan wears out."""
+    return sum(length * saving for length, saving in saving_periods(plan))
 
 
 def saving_periods(plan):
