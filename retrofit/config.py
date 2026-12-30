@@ -13,7 +13,7 @@ KINDS = ("insulation", "heating", "solar")
 LIMITS = {
     "gas_price": (0, 2),
     "electricity_price": (0, 2),
-    "gas_co2": (0, 1),
+    "gas_co2": (0.1, 1),
     "electricity_co2": (0, 1),
     "grid_loss_co2": (0, 1),
     "boiler_efficiency": (0.5, 1),
@@ -29,7 +29,7 @@ def load_config(folder=CONFIG, cautious=False):
     assume = {key: number(shared, key, *limits) for key, limits in LIMITS.items()}
 
     home = read_json(folder / "home.json", cautious)
-    gas_kwh = number(home, "gas_kwh", 1, 1_000_000)
+    gas_kwh = number(home, "gas_kwh", 100, 1_000_000)
     if not home.get("measures"):
         raise ValueError("home.json has no measures")
     measures = []
