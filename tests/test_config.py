@@ -93,6 +93,20 @@ def test_a_bad_assumption_is_named(config, bad):
         load_config(config)
 
 
+@pytest.mark.parametrize("bad", [0, 0.00001])
+def test_gas_that_emits_almost_nothing_is_refused(config, bad):
+    change(config / "assumptions.json", lambda a: a["gas_co2"].update(value=bad))
+    with pytest.raises(ValueError, match="gas_co2 must be a number from 0.1 to 1"):
+        load_config(config)
+
+
+def test_too_little_gas_to_be_a_real_home_is_refused(config):
+    """2 kWh × 0.2 is 0.4 kg, which rounds to 0. The planner divides by this number."""
+    change(config / "home.json", lambda home: home["gas_kwh"].update(value=2))
+    with pytest.raises(ValueError, match="gas_kwh must be a number from 100 to"):
+        load_config(config)
+
+
 def test_a_missing_assumption_is_named(config):
     change(config / "assumptions.json", lambda a: a.pop("gas_price"))
     with pytest.raises(ValueError, match="gas_price must be a number"):
@@ -121,6 +135,35 @@ def test_a_measure_that_cannot_be_used_is_named(config, extra, reason):
 def test_no_measures_is_a_clear_error(config):
     change(config / "home.json", lambda home: home.pop("measures"))
     with pytest.raises(ValueError, match="home.json has no measures"):
+        load_config(config)
+
+
+@pytest.mark.parametrize("name", ["assumptions.json", "home.json"])
+@pytest.mark.parametrize("content", ["[]", '"text"', "5", "null"])
+def test_a_file_that_is_not_an_object_is_a_clear_error(config, name, content):
+    (config / name).write_text(content, encoding="utf-8")
+    with pytest.raises(ValueError, match=f"{name} must be an object"):
+        load_config(config)
+
+
+@pytest.mark.parametrize("bad", [{"name": "Loft"}, "Loft", 5])
+def test_measures_that_are_not_a_list_are_a_clear_error(config, bad):
+    change(config / "home.json", lambda home: home.update(measures=bad))
+    with pytest.raises(ValueError, match="measures in home.json must be a list"):
+        load_config(config)
+
+
+@pytest.mark.parametrize("bad", ["Loft", 5, None, ["Loft"]])
+def test_a_measure_that_is_not_an_object_is_a_clear_error(config, bad):
+    change(config / "home.json", lambda home: home["measures"].append(bad))
+    with pytest.raises(ValueError, match="measure 4 in home.json must be an object"):
+        load_config(config)
+
+
+@pytest.mark.parametrize("bad", [5, ["Loft"], {"value": "Loft"}])
+def test_a_name_that_is_not_text_is_a_clear_error(config, bad):
+    change(config / "home.json", lambda home: home["measures"][0].update(name=bad))
+    with pytest.raises(ValueError, match="the measure's name must be text"):
         load_config(config)
 
 

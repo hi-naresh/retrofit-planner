@@ -39,6 +39,25 @@ def test_best_plan(budget, expected, co2):
     assert plan.co2_saved == co2
 
 
+@pytest.mark.parametrize("choose", [best_plan, greedy_plan])
+@pytest.mark.parametrize(
+    "costs, budget",
+    [((750 * 1.1,), 825), ((0.1, 0.2), 0.3)],
+    ids=["750 plus 10%", "10p and 20p"],
+)
+def test_a_plan_that_costs_exactly_the_budget_fits(choose, costs, budget):
+    """In Python 750 * 1.1 is 825.0000000000001, and 0.1 + 0.2 is 0.30000000000000004."""
+    measures = [measure(f"Measure {cost}", cost, 100) for cost in costs]
+    plan = choose(measures, budget, GAS)
+    assert len(plan.measures) == len(costs)
+    assert plan.cost == budget
+
+
+@pytest.mark.parametrize("choose", [best_plan, greedy_plan])
+def test_a_penny_over_the_budget_does_not_fit(choose):
+    assert choose([measure("Dear", 825.01, 100)], 825, GAS).measures == ()
+
+
 def test_tie_goes_to_the_cheaper_plan():
     dear, cheap = measure("Dear", 900, 100), measure("Cheap", 400, 100)
     assert names(best_plan([dear, cheap], 900, GAS)) == {"Cheap"}
