@@ -145,7 +145,7 @@ def report(plan, budget, explain=False, normal=None):
             notes.append("Overlap: insulation leaves less gas for the heat pump to replace.")
     notes += [
         "Bills saved over its life: energy bills you avoid until it wears out, at today's",
-        "prices. It is money you don't spend, not money paid to you.",
+        "prices, before taking off the cost. It is money you don't spend, not money paid to you.",
     ]
     if None in [plan_payback_years(plan), *(payback_years(m) for m in plan.measures)]:
         notes.append("A dash means it wears out before it pays for itself.")

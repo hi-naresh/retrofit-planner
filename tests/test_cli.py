@@ -64,7 +64,7 @@ def test_the_short_report_leaves_out_the_details(capsys):
     assert "Overlap: insulation leaves less gas" in output
     assert "A dash means it wears out before it pays for itself." in output
     assert "For more, add --explain" in output
-    assert "It is money you don't spend, not money paid to you." in output
+    assert "before taking off the cost. It is money you don't spend, not money paid to you." in output
     for detail in ("tonne", "CO2 per £", "%"):
         assert detail not in output
 
