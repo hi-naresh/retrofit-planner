@@ -39,10 +39,13 @@ SORTS = {
 }
 
 
-def report(plan, budget, explain=False, normal=None, sort="payback"):
+def report(
+    plan, budget, explain=False, normal=None, sort="payback", goal="co2", other=None
+):
     """Describe a plan. With --cautious, normal is the same plan with its usual savings.
 
-    sort only changes the order of the rows, never the plan.
+    sort only changes the order of the rows, never the plan. other is the best plan
+    for the goal that wasn't chosen.
     """
     rows = [
         [
@@ -68,8 +71,11 @@ def report(plan, budget, explain=False, normal=None, sort="payback"):
         life = round(plan_lifetime_bills(plan))
         life -= sum(round(lifetime_bills(m)) for m in plan.measures)
         rows.append(["Overlap", "", kg(co2), pounds(bills), "", "", pounds(life), "", ""])
+    title = f"Best plan for £{budget:,.0f}"
+    if goal == "bills":
+        title += ", to cut your bills the most"
     if normal:
-        title = f"Best plan for £{budget:,.0f}, checked with lower savings"
+        title += ", checked with lower savings"
         totals = [total_row("Total, lower savings", plan), total_row("Total, normal", normal)]
         co2_lost = round(normal.co2_saved) - round(plan.co2_saved)
         bills_lost = round(normal.bill_saved) - round(plan.bill_saved)
@@ -78,9 +84,10 @@ def report(plan, budget, explain=False, normal=None, sort="payback"):
             f"it saves {kg(co2_lost)} less CO2 and {pounds(bills_lost)} less on bills each year.",
         ]
     else:
-        title = f"Best plan for £{budget:,.0f}"
         totals = [total_row("Total", plan)]
         notes = [f"{pounds(budget - plan.cost)} of your budget is left."]
+        if other:
+            notes.append(compare_goals(plan, other, budget, goal))
 
     if explain:
         notes += full_notes(plan, has_overlap, heating)
@@ -204,8 +211,39 @@ def compare(best, greedy):
     return f"Buying the most CO2 per £ first would save {gap:,.0f} kg a year less."
 
 
-def compare_cautious(plan, best):
-    """Say if another plan would save more CO2 on the lower savings."""
+def compare_goals(plan, other, budget, goal):
+    """Say what the best plan for the other goal would change."""
+    if goal == "co2" and not other.measures:
+        return f"No measure within £{budget:,.0f} cuts your bills."
+    if set(other.measures) == set(plan.measures):
+        if goal == "bills":
+            return "This plan also cuts the most CO2."
+        return "This plan also cuts your bills the most."
+
+    # From the printed figures, so that the differences match the two totals.
+    co2 = abs(round(other.co2_saved) - round(plan.co2_saved))
+    bills = abs(round(other.bill_saved) - round(plan.bill_saved))
+    if goal == "bills":
+        more_co2 = f"{kg(co2)} more" if co2 else "the same"
+        less_bills = f"but cuts bills by {pounds(bills)} less"
+        if not bills:
+            less_bills = "and cuts bills by the same"
+        return (
+            f"The plan that cuts the most CO2 costs {pounds(other.cost)}. It saves {more_co2} "
+            f"CO2 a year,\n{less_bills}. To see it, add --goal co2"
+        )
+    more_bills = f"{pounds(bills)} more a year" if bills else "the same"
+    less_co2 = f"but saves {kg(co2)} less CO2" if co2 else "and saves the same CO2"
+    return (
+        f"The plan that cuts your bills the most costs {pounds(other.cost)}. It cuts bills "
+        f"by {more_bills},\n{less_co2}. To see it, add --goal bills"
+    )
+
+
+def compare_cautious(plan, best, goal="co2"):
+    """Say if another plan would do better on the lower savings."""
+    if goal == "bills":
+        return compare_cautious_bills(plan, best)
     gap = best.co2_saved - plan.co2_saved
     if gap < 0.5:
         return "With these lower savings it is still the best plan for CO2."
@@ -217,6 +255,19 @@ def compare_cautious(plan, best):
     return (
         f"With these lower savings, another plan would save {kg(gap)} more CO2 a year:\n"
         f"{names}. It would cost {pounds(best.cost)} and {bills}."
+    )
+
+
+def compare_cautious_bills(plan, best):
+    gap = best.bill_saved - plan.bill_saved
+    if gap < 0.5:
+        return "With these lower savings it is still the best plan for your bills."
+    if not best.measures:
+        return "With these lower savings, no measure within the budget cuts your bills."
+    names = ", ".join(m.name for m in best.measures)
+    return (
+        f"With these lower savings, another plan would cut bills by {pounds(gap)} more a year:\n"
+        f"{names}. It would cost {pounds(best.cost)} and save {kg(best.co2_saved)} of CO2 a year."
     )
 
 

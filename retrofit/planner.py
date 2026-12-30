@@ -6,19 +6,26 @@ from itertools import combinations
 from retrofit.models import Plan
 
 
-def best_plan(measures, budget, home_gas_co2):
-    """Check every combination and return the one that saves the most CO2.
+GOALS = {
+    "co2": lambda plan: plan.co2_saved,
+    "bills": lambda plan: plan.bill_saved,
+}
+
+
+def best_plan(measures, budget, home_gas_co2, goal="co2"):
+    """Check every combination and return the one that saves the most CO2, or cuts bills the most.
 
     If two save the same, the cheaper one wins. This is exact, but the work
     doubles with each extra measure: 8 measures is 256 combinations.
     """
+    saving = GOALS[goal]
     best = Plan((), home_gas_co2)
     for size in range(1, len(measures) + 1):
         for chosen in combinations(measures, size):
             plan = Plan(chosen, home_gas_co2)
             if plan.cost > budget:
                 continue
-            if (plan.co2_saved, -plan.cost) > (best.co2_saved, -best.cost):
+            if (saving(plan), -plan.cost) > (saving(best), -best.cost):
                 best = plan
     return best
 

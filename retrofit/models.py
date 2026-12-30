@@ -49,7 +49,8 @@ class Plan:
 
     @property
     def bill_saved(self) -> float:
-        return sum(m.bill_saved * self.share_kept(m) for m in self.measures)
+        """Rounded for the same reason as co2_saved."""
+        return round(sum(m.bill_saved * self.share_kept(m) for m in self.measures), 6)
 
     def share_kept(self, measure) -> float:
         """How much of its own saving a measure keeps inside this plan."""
