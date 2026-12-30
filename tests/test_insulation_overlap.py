@@ -245,3 +245,19 @@ def test_one_insulation_measure_with_solar(tmp_path):
     assert names(plan) == ["Loft", "Solar"]
     assert plan.co2_saved == pytest.approx(2876)
     assert plan.bill_saved == pytest.approx(1657)
+
+
+def test_cheaper_plan_wins_when_two_measures_match_one(tmp_path):
+    """Loft 20% and walls 30% leave 0.8 x 0.7 = 56%, so they save 44%, like the one measure.
+
+    Either way 20,000 x 0.44 x 0.2 = 1,760 kg is saved. £1,400 beats 1,000 + 500 = £1,500.
+    """
+    measures = [
+        insulation("One measure", 44, cost=1400),
+        insulation("Loft", 20, cost=1000),
+        insulation("Walls", 30, cost=500),
+    ]
+    plan = plan_for(tmp_path, measures, budget=1500)
+
+    assert names(plan) == ["One measure"]
+    assert plan.co2_saved == pytest.approx(1760)
