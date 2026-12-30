@@ -44,6 +44,12 @@ def co2_per_pound(measure):
     return measure.co2_saved / measure.cost
 
 
+def same_measures(plan, measures, home_gas_co2):
+    """The same choice as the plan, with the savings from another list of measures."""
+    names = [m.name for m in plan.measures]
+    return Plan(tuple(m for m in measures if m.name in names), home_gas_co2)
+
+
 def change_cost(measures, name, percent):
     """Return a copy of the list with one measure's cost changed by a percentage."""
     if name not in [m.name for m in measures]:

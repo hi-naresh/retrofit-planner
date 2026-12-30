@@ -2,46 +2,61 @@
   "gas_price": {
     "value": 0.0797,
     "unit": "£ per kWh",
-    "source": "Price cap, October to December 2026"
+    "source": "https://ofgem.gov.uk/news/changes-energy-price-cap-between-1-october-and-31-december-2026",
+    "note": "Average price cap rate, October to December 2026: 7.97p, including VAT"
   },
   "electricity_price": {
     "value": 0.2632,
     "unit": "£ per kWh",
-    "source": "Price cap, October to December 2026"
+    "source": "https://ofgem.gov.uk/news/changes-energy-price-cap-between-1-october-and-31-december-2026",
+    "note": "Average price cap rate, October to December 2026: 26.32p. VAT is off electricity bills until 31 March 2027"
   },
   "gas_co2": {
     "value": 0.18231,
     "unit": "kg per kWh",
-    "source": "2026 government factors"
+    "source": "https://www.gov.uk/government/publications/greenhouse-gas-reporting-conversion-factors-2026",
+    "note": "In the full set spreadsheet: natural gas, kWh (Gross CV). We read it on two sites that republish it"
   },
   "electricity_co2": {
     "value": 0.13096,
     "unit": "kg per kWh generated",
-    "source": "2026 government factors"
+    "source": "https://assets.publishing.service.gov.uk/media/6a2940543b15d05a7ce3202e/2026-GHG-conversion-factors-methodology-report.pdf",
+    "note": "Table 9: electricity generated, including imports"
   },
   "grid_loss_co2": {
     "value": 0.01299,
     "unit": "kg per kWh used",
-    "source": "2026 government factors, for electricity lost on the way to the home"
+    "source": "https://assets.publishing.service.gov.uk/media/6a2940543b15d05a7ce3202e/2026-GHG-conversion-factors-methodology-report.pdf",
+    "note": "Table 9: electricity lost on the way to the home"
   },
   "boiler_efficiency": {
     "value": 0.83,
     "unit": "heat out for each kWh of gas",
-    "source": "Field trial of condensing boilers"
+    "source": "https://assets.publishing.service.gov.uk/media/5a78c2b0ed915d042206520a/1149-condensing-boilers.pdf",
+    "note": "Section 6.2: about 82.9% and 83.2% in the trial's two groups"
   },
   "heat_pump_efficiency": {
     "value": 2.8,
+    "cautious": 2.4,
     "unit": "heat out for each kWh of electricity",
-    "source": "Field trial median"
+    "source": "https://es.catapult.org.uk/news/heat-pumps-shown-to-be-three-times-more-efficient-than-gas-boilers/",
+    "note": "Median of the air source heat pumps in a 2020 to 2022 trial",
+    "cautious_source": "https://assets.publishing.service.gov.uk/media/5a82b8faed915d74e62374d8/DECC_RHPP_161214_Final_Report_v1-13.pdf",
+    "cautious_note": "An older trial, 2011 to 2014, found a median of 2.44 (table 3-2, SPFH4). Rounded down"
   },
   "solar_load_factor": {
     "value": 0.101,
+    "cautious": 0.09,
     "unit": "share of the panels' full power, averaged over a year",
-    "source": "2025/26 median"
+    "source": "https://assets.publishing.service.gov.uk/media/6b225d7ee5a4867a05ed2702/Feed-in_Tariff_load_factor_analysis_2025-26.pdf",
+    "note": "Median for 2025/26: 10.1%",
+    "cautious_source": "https://assets.publishing.service.gov.uk/media/6b225d7ee5a4867a05ed2702/Feed-in_Tariff_load_factor_analysis_2025-26.pdf",
+    "cautious_note": "The weighted mean in the same report: 9.0%"
   },
   "solar_value": {
     "value": 0.06405,
     "unit": "£ saved per kWh made",
-    "source": "Energy Saving Trust: £255 a year ÷ 3,981 kWh. £255 is the middle of £180 and £330"
+    "source": "https://energysavingtrust.org.uk/advice/solar-panels/",
+    "note": "Worked out: £255 a year ÷ 3,981 kWh. £255 is our choice, the middle of the page's lowest (£180) and highest (£330) savings"
   }
 }

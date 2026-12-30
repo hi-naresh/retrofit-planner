@@ -6,9 +6,9 @@ The planner is a small Python tool that answers one question:
 
 Retrofit means improving an existing home, for example with loft insulation or a heat pump. Each improvement is called a measure.
 
-1. **Input:** A CSV file of 5–8 measures for one house, and a budget the user types in.
+1. **Input:** Two config files describing one home and its possible measures, and a budget the user types in.
 2. **Work:** The tool compares combinations of measures and finds the best one that fits the budget.
-3. **Output:** The chosen measures, with the cost, CO2 and bill savings of each and in total, and how much of its cost each earns back.
+3. **Output:** The chosen measures, with the cost, CO2 and bill savings of each and in total, and the bills each saves over its life, in pounds.
 
 ## Example
 
@@ -41,20 +41,35 @@ Needs Python 3.10 or later, with nothing else to install.
 ```
 python -m retrofit --budget 8000
 python -m retrofit --budget 8000 --explain
-python -m retrofit --budget 8000 --data data/measures_low.csv
+python -m retrofit --budget 8000 --cautious
 python -m retrofit --budget 8000 --change-cost "Air source heat pump" 20
 ```
 
-`--explain` adds the cost per tonne of CO2, fuller notes and a comparison with buying the most CO2 per £ first.
+`--cautious` keeps the same plan and shows what it would save if our numbers are too hopeful. It is a what-if, not a forecast. With `--explain`, it also says if another plan would then save more CO2.
+
+`--explain` adds the bills saved as a share of cost, the cost per tonne of CO2, fuller notes and a comparison with buying the most CO2 per £ first.
 
 ## Change an assumption
 
-The numbers the planner starts from are in two files, most with a source beside them:
+The numbers the planner starts from are in two files:
 
 | File | What it holds |
 | --- | --- |
 | `config/assumptions.json` | True for any home: prices, emissions, efficiencies |
 | `config/home.json` | This home: gas used, and each measure's cost (£), lifetime (years) and size |
+
+Each number has a link to its source. A note says where to look on the page, or that we worked the number out or chose it. The uncertain ones also have a cautious value:
+
+```
+"solar_load_factor": {
+  "value": 0.101,
+  "cautious": 0.09,
+  "source": "https://...",
+  "note": "Median for 2025/26: 10.1%",
+  "cautious_source": "https://...",
+  "cautious_note": "The weighted mean in the same report: 9.0%"
+}
+```
 
 Change a number, save, and run the planner again. It works out the savings from these files every time. To compare two versions, copy the folder and point to it:
 
@@ -62,7 +77,7 @@ Change a number, save, and run the planner again. It works out the savings from 
 python -m retrofit --budget 8000 --config my-copy
 ```
 
-The planner stops with a message if a number can't be right, such as an efficiency of 83 instead of 0.83. With `--data`, measures come from the CSV file with their savings already worked out, so only the home's gas comes from `config/`.
+The planner stops with a message if a number can't be right, such as an efficiency of 83 instead of 0.83.
 
 ## Tests
 
@@ -72,5 +87,5 @@ To run the tests: `pip install pytest`, then `python -m pytest`.
 
 - **Only the biggest overlap is modelled.** Insulation leaves less gas for a heat pump to replace, so the planner takes that off. Insulation measures are still added to each other.
 - **What solar saves on bills is a fixed value for each kWh made.** It doesn't follow the electricity price, because it depends on how much power the home uses itself.
-- The figures describe a typical home, and some are estimates. See [data/SOURCES.md](data/SOURCES.md).
+- The figures describe a typical home, and some are estimates. See [SOURCES.md](SOURCES.md).
 - Decisions and findings are in [NOTES.md](NOTES.md).

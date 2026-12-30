@@ -5,7 +5,7 @@
   "electricity_co2": {"value": 0.09},
   "grid_loss_co2": {"value": 0.01},
   "boiler_efficiency": {"value": 0.8},
-  "heat_pump_efficiency": {"value": 4},
+  "heat_pump_efficiency": {"value": 4, "cautious": 2},
   "solar_load_factor": {"value": 0.1},
   "solar_value": {"value": 0.05}
 }

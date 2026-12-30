@@ -4,8 +4,6 @@ import pytest
 
 from retrofit.__main__ import main
 
-HEADER = "name,cost,co2_saved,bill_saved,lifetime,type\n"
-
 
 def run(*args):
     """Use the round numbers in tests/config, so editing config/ can't break a test."""
@@ -19,14 +17,14 @@ def cells(output, name):
 
 
 def test_prints_the_plan(capsys):
-    """Loft: £500 ÷ £160 = 3.1 years, and £160 × 40 years ÷ £500 = 1,280%.
+    """Loft: £500 ÷ £160 = 3.1 years, and £160 × 40 years = £6,400, 1,280% of £500.
 
     £500 ÷ (0.4 t × 40 years) = £31 a tonne.
     """
     assert run("--budget", "600", "--explain") == 0
     output = capsys.readouterr().out
-    assert cells(output, "Loft") == "£500 400 kg £160 40 years 3.1 years 1,280% £31"
-    assert cells(output, "Total") == "£500 400 kg £160 3.1 years 1,280%"
+    assert cells(output, "Loft") == "£500 400 kg £160 40 years 3.1 years £6,400 1,280% £31"
+    assert cells(output, "Total") == "£500 400 kg £160 3.1 years £6,400 1,280%"
     assert "£100 of your budget is left." in output
     assert "Overlap" not in output
 
@@ -45,6 +43,7 @@ def test_rows_and_overlap_add_up_to_the_total(capsys):
     """The loft saves 20% of the gas, so the heat pump loses 20% of 1,800 kg and £300.
 
     400 + 1,800 - 360 = 1,840 kg, and 160 + 300 - 60 = £400.
+    Over its life the overlap is £60 × 15 years = £900.
     Bills: £400 × 15 years, then £160 × 25 years = £10,000, which is 95% of £10,500.
     Heat pump: £10,000 ÷ (1.8 t × 15 years) = £370 a tonne, or £463 at 80% of 1.8 t.
     """
@@ -52,28 +51,29 @@ def test_rows_and_overlap_add_up_to_the_total(capsys):
     output = capsys.readouterr().out
     assert cells(output, "Loft").startswith("£500 400 kg £160")
     assert cells(output, "Heat pump").startswith("£10,000 1,800 kg £300")
-    assert cells(output, "Overlap") == "-360 kg -£60"
-    assert cells(output, "Total") == "£10,500 1,840 kg £400 - 95%"
+    assert cells(output, "Overlap") == "-360 kg -£60 -£900"
+    assert cells(output, "Total") == "£10,500 1,840 kg £400 - £10,000 95%"
     assert "costs about £463 per tonne, not £370." in output
 
 
 def test_the_short_report_leaves_out_the_details(capsys):
     run("--budget", "10500")
     output = capsys.readouterr().out
-    assert cells(output, "Heat pump") == "£10,000 1,800 kg £300 15 years - 45%"
-    assert cells(output, "Total") == "£10,500 1,840 kg £400 - 95%"
+    assert cells(output, "Heat pump") == "£10,000 1,800 kg £300 15 years - £4,500"
+    assert cells(output, "Total") == "£10,500 1,840 kg £400 - £10,000"
     assert "Overlap: insulation leaves less gas" in output
     assert "A dash means it wears out before it pays for itself." in output
     assert "For more, add --explain" in output
-    for detail in ("tonne", "CO2 per £"):
+    assert "before taking off the cost. It is money you don't spend, not money paid to you." in output
+    for detail in ("tonne", "CO2 per £", "%"):
         assert detail not in output
 
 
-def test_shows_how_much_of_the_cost_is_earned_back(capsys):
+def test_explain_shows_bills_saved_as_a_share_of_cost(capsys):
     """Heat pump: £300 × 15 years = £4,500, which is 45% of £10,000. So it never pays back."""
     run("--budget", "10000", "--explain")
     output = capsys.readouterr().out
-    assert "15 years - 45% £370" in cells(output, "Heat pump")
+    assert "15 years - £4,500 45% £370" in cells(output, "Heat pump")
     assert "A dash means" in output
 
 
@@ -83,21 +83,41 @@ def test_rejects_a_bad_budget(budget):
         run(f"--budget={budget}")
 
 
-@pytest.mark.parametrize("option", ["--data", "--config"])
-def test_missing_file_is_a_clear_error(capsys, option):
-    assert main(["--budget", "2000", option, "nope"]) == 1
+def test_missing_folder_is_a_clear_error(capsys):
+    assert main(["--budget", "2000", "--config", "nope"]) == 1
     assert "nope" in capsys.readouterr().err
 
 
-def test_reports_skipped_rows(tmp_path, capsys):
-    path = tmp_path / "bad.csv"
-    path.write_text(HEADER + "Loft,x,1,1,1,other\n")
-    run("--budget", "2000", "--data", str(path))
-    assert "Skipped line 2: cost is not a number: 'x'" in capsys.readouterr().out
+def test_cautious_keeps_the_plan_and_lowers_the_savings(capsys):
+    """Loft: 300 kg and £120. Heat pump: 1,600 kg and -£200, with 85% of the gas left.
+
+    300 + 1,360 = 1,660 kg and 120 - 170 = -£50, against 1,840 kg and £400.
+    """
+    run("--budget", "10500", "--cautious")
+    output = capsys.readouterr().out
+    assert cells(output, "Loft").startswith("£500 300 kg £120")
+    assert cells(output, "Heat pump").startswith("£10,000 1,600 kg -£200")
+    assert cells(output, "Total, lower savings").startswith("£10,500 1,660 kg -£50")
+    assert cells(output, "Total, normal").startswith("£10,500 1,840 kg £400")
+    assert "it saves 180 kg less CO2 and £450 less on bills each year." in output
+    assert "a minus under Bills cut adds to your bills" in output
 
 
-def test_refuses_to_save_more_gas_than_the_home_burns(tmp_path, capsys):
-    path = tmp_path / "too-good.csv"
-    path.write_text(HEADER + "Loft,1,1200,1,1,insulation\nWalls,1,1200,1,1,insulation\n")
-    assert run("--budget", "2000", "--data", str(path)) == 1
-    assert "insulation saves 2,400 kg a year" in capsys.readouterr().err
+def test_cautious_keeps_the_plan_when_another_would_save_more(capsys):
+    """Loft beats solar by 400 kg to 394. On the cautious numbers it is 300 to 394."""
+    run("--budget", "5000", "--cautious", "--explain")
+    output = capsys.readouterr().out
+    assert "\nLoft " in output
+    assert "another plan would save 94 kg more CO2 a year:\nSolar." in output
+    assert "It would cost £5,000 and cut bills by £219 a year." in output
+
+
+def test_cautious_says_when_the_plan_is_still_the_best(capsys):
+    run("--budget", "600", "--cautious", "--explain")
+    assert "it is still the best plan for CO2" in capsys.readouterr().out
+
+
+def test_cautious_uses_a_changed_cost(capsys):
+    run("--budget", "600", "--cautious", "--change-cost", "Loft", "10")
+    output = capsys.readouterr().out
+    assert cells(output, "Total, lower savings").startswith("£550 300 kg")
