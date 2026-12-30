@@ -54,24 +54,31 @@ def test_no_cost_per_tonne_when_nothing_is_saved():
 @pytest.mark.parametrize(
     "measures, payback, bills",
     [
-        ((LOFT, WALLS, FLOOR, DRAUGHTS), 11.1, 19240),
+        ((LOFT, WALLS, FLOOR, DRAUGHTS), 13.9, 15986),
         ((DRAUGHTS, HEAT_PUMP, SOLAR), None, 7168),
-        ((LOFT, WALLS, DRAUGHTS, HEAT_PUMP, SOLAR), 40.4, 23423),
+        ((LOFT, WALLS, DRAUGHTS, HEAT_PUMP, SOLAR), None, 21204),
     ],
     ids=["£8,000", "£20,000", "£25,000"],
 )
 def test_payback_of_a_whole_plan(measures, payback, bills):
-    """£8,000: £500 a year for 10 years, then £445 a year for the last £500, is 11.1 years."""
+    """£8,000: alone the four save 1,144 kg and £500. Shares of the gas left:
+
+    435/1823, 457/1823, 126/1823 and 126/1823 leave 0.7614 × 0.7493 × 0.9309 × 0.9309 = 49.44%.
+    So they save 50.56% of 1,823 = 922 kg, and £500 × 922 ÷ 1,144 = £402.86 a year.
+    Without draught-proofing, 46.89% is saved: £445 × 854.8 ÷ 1,018 = £373.68 a year.
+    £402.86 × 10 = £4,029, and the last £1,471 ÷ £373.68 = 3.9 more years: 13.9.
+    Over their lives: £4,029 + 32 × £373.68 = £15,986.
+    """
     plan = Plan(measures, home_gas_co2=1823)
     assert plan_payback_years(plan) == (payback and pytest.approx(payback, abs=0.05))
     assert plan_lifetime_bills(plan) == pytest.approx(bills, abs=1)
 
 
-@pytest.mark.parametrize("years, saved", [(2, 1000), (10, 5000), (12, 5890), (50, 19240)])
+@pytest.mark.parametrize("years, saved", [(2, 806), (10, 4029), (12, 4776), (50, 15986)])
 def test_bills_saved_after_some_years(years, saved):
-    """£500 a year for 10 years, then £445 once the draught-proofing wears out."""
+    """£402.86 a year for 10 years, then £373.68 once the draught-proofing wears out."""
     plan = Plan((LOFT, WALLS, FLOOR, DRAUGHTS), home_gas_co2=1823)
-    assert plan_bills_after(plan, years) == pytest.approx(saved)
+    assert plan_bills_after(plan, years) == pytest.approx(saved, abs=1)
 
 
 def test_heat_pump_saves_more_once_the_insulation_wears_out():

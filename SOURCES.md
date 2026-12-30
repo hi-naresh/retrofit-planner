@@ -42,6 +42,15 @@ They are our choices from published figures, not one official estimate:
 
 The `type` says how a measure behaves next to others. `insulation` cuts the gas the home needs, `heating` replaces the gas that is left, and `solar` doesn't affect the rest. The home's gas emits 10,000 × 0.18231 = 1,823 kg a year.
 
+Each insulation measure saves its percentage of the gas the others leave. The support is the government's [2014 study of real homes](https://assets.publishing.service.gov.uk/media/5a7ee01fed915d74e6227043/National_Energy_Efficiency_Data-Framework_2014.pdf), pages 20 to 25. These are its median savings:
+
+| Measures | Added | One after the other | Measured together |
+| --- | ---: | ---: | ---: |
+| Cavity walls (9.2%), loft (2.8%) | 12.0% | 11.7% | 11.8% |
+| Cavity walls, loft, new boiler (9.6%) | 21.6% | 20.2% | 19.7% |
+
+It isn't proof. The report calls its boiler figures provisional, which affects the second row. The mean savings for walls and loft go the other way (7.7% + 2.0% = 9.7%, but 10.6% together), and the study's first results for 2010 did too. The savings are also much smaller than ours.
+
 ## Weak points
 
 - Energy Saving Trust publishes 180 kg for floor insulation. The sum above gives 126 kg. One method is used for every measure so that they can be compared.

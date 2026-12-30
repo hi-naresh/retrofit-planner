@@ -121,7 +121,6 @@ def test_a_missing_assumption_is_named(config):
         ({"name": "Walls", "type": "insulation", "gas_saved_percent": 150}, "Walls: gas_saved"),
         ({"name": "Windows", "type": "magic"}, "Windows: type is not one of"),
         ({"type": "heating"}, "the measure has no name"),
-        ({"name": "Walls", "type": "insulation", "gas_saved_percent": 90}, "saves 2,200 kg"),
         ({"name": "Walls", "type": "heating", "cost": -5}, "Walls: cost must be"),
     ],
 )

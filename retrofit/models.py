@@ -18,10 +18,11 @@ class Measure:
 
 @dataclass(frozen=True)
 class Plan:
-    """A combination of measures. Insulation leaves less gas for heating to save.
+    """A combination of measures. Insulation leaves less gas for the others to save.
 
-    Example: if insulation cuts the home's gas by half, a heat pump replaces
-    only the other half, so it saves half of what it would save on its own.
+    Example: loft insulation saves 50% of the gas and wall insulation 20%. The
+    walls save 20% of the half that is left, so together they save 60%, not 70%.
+    A heat pump then replaces only the last 40%.
     """
 
     measures: tuple[Measure, ...]
@@ -35,12 +36,16 @@ class Plan:
     @property
     def gas_left(self) -> float:
         """Share of the home's gas still needed after insulation, from 1 to 0."""
-        cut = sum(m.co2_saved for m in self.measures if m.type == "insulation")
-        return max(0, 1 - cut / self.home_gas_co2)
+        left = 1
+        for m in self.measures:
+            if m.type == "insulation":
+                left *= 1 - m.co2_saved / self.home_gas_co2
+        return left
 
     @property
     def co2_saved(self) -> float:
-        return sum(m.co2_saved * self.share_kept(m) for m in self.measures)
+        """Rounded far below a gram, because equal plans can come out as 1760 and 1760.0000000000002."""
+        return round(sum(m.co2_saved * self.share_kept(m) for m in self.measures), 6)
 
     @property
     def bill_saved(self) -> float:
@@ -48,4 +53,9 @@ class Plan:
 
     def share_kept(self, measure) -> float:
         """How much of its own saving a measure keeps inside this plan."""
-        return self.gas_left if measure.type == "heating" else 1
+        if measure.type == "heating":
+            return self.gas_left
+        if measure.type == "insulation" and measure.co2_saved > 0:
+            alone = sum(m.co2_saved for m in self.measures if m.type == "insulation")
+            return (1 - self.gas_left) * self.home_gas_co2 / alone
+        return 1

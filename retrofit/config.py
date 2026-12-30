@@ -45,7 +45,6 @@ def load_config(folder=CONFIG, cautious=False):
             raise ValueError(f"{row.get('name')}: {error}") from None
         measures.append(measure)
     home_gas_co2 = round(gas_kwh * assume["gas_co2"])
-    check_possible(measures, home_gas_co2)
     return measures, home_gas_co2
 
 
@@ -85,17 +84,6 @@ def check_fits(measure, others):
         raise ValueError(f"duplicate name: {measure.name}")
     if measure.type == "heating" and "heating" in [m.type for m in others]:
         raise ValueError("only one heating measure is supported")
-
-
-def check_possible(measures, home_gas_co2):
-    """Raise ValueError if insulation or heating would save more gas than the home burns."""
-    for kind in ("insulation", "heating"):
-        saved = sum(m.co2_saved for m in measures if m.type == kind)
-        if saved > home_gas_co2:
-            raise ValueError(
-                f"{kind} saves {saved:,.0f} kg a year, but the home's gas "
-                f"only emits {home_gas_co2:,.0f} kg"
-            )
 
 
 def number(content, key, low, high):
