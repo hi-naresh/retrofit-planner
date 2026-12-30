@@ -26,12 +26,12 @@ Loft insulation            £750       435 kg       £190  42 years   3.9 years 
 Draught-proofing           £250       126 kg        £55  10 years   4.5 years           £550
 Cavity wall insulation   £2,200       457 kg       £200  42 years  11.0 years         £8,400
 Air source heat pump     £4,500     1,396 kg        £17  15 years           -           £255
-Overlap                              -780 kg        -£9                                -£137
+Overlap                              -818 kg       -£79                              -£2,355
 --------------------------------------------------------------------------------------------
-Total                    £7,700     1,634 kg       £453            18.0 years        £17,048
+Total                    £7,700     1,596 kg       £383            21.2 years        £14,830
 
 £300 of your budget is left.
-Overlap: insulation leaves less gas for the heat pump to replace.
+Overlap: insulation leaves less gas for the other measures to save.
 Grant: the heat pump is £12,000, less £7,500 from the Boiler Upgrade Scheme.
 You are likely to qualify if you own the home, it is in England or Wales, and the
 heat pump replaces a boiler or electric heating. Most new builds and social housing
@@ -86,13 +86,13 @@ To plan for another home, copy `config/`, edit the copy and pass it with `--conf
 
 The planner checks every combination of measures that fits the budget and keeps the one that saves the most CO2 a year. If two save the same, it keeps the cheaper one. Six measures give 64 combinations, so this is instant, but the number doubles with each measure added.
 
-Insulation and heat pumps both save gas, so their savings can't simply be added together. The planner reduces the heat pump's saving by the share of gas that insulation has already cut, and shows the difference as an "Overlap" row.
+Insulation and heat pumps all save gas, so their savings can't simply be added together. Each insulation measure saves its percentage of the gas the others leave, and a heat pump replaces only what is left after that. The difference from simply adding is shown as an "Overlap" row.
 
 [NOTES.md](NOTES.md) records the design decisions. [SOURCES.md](SOURCES.md) lists the calculations by hand and the weak points in the data.
 
 ## Limitations
 
-- Overlap is modelled between insulation and a heat pump, but not between two insulation measures, whose savings are added together. Plans with several may overstate the saving.
+- Overlap is a simple rule: each measure saves the same percentage of whatever gas is left. In a real home it depends on the building.
 - The £7,500 grant is only for some homes in England and Wales, and the planner doesn't check yours. The £12,000 heat pump cost is treated as the price before the grant, which the source doesn't say.
 - Energy prices are Ofgem's price cap for October to December 2026, and are assumed to stay the same for the life of each measure.
 - Solar bill savings use a fixed value per kWh generated. Changing the electricity price in the config does not change them.
